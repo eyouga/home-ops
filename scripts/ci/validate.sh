@@ -13,7 +13,7 @@ core_rev=8f3a9bddccbbf525cf0ec3580f752659011e1fa8
 flux_version=$(sed -nE 's/^# Flux Version: (v.+)$/\1/p' clusters/def-jam/flux-system/gotk-components.yaml)
 # Every other CRD (cert-manager, CNPG, Gateway API, MetalLB, Prometheus Operator, Traefik).
 # renovate: datasource=git-refs depName=https://github.com/datreeio/CRDs-catalog currentValue=main
-catalog_rev=d2e317b7e8745be8edec578f8fab731be1a4a345
+catalog_rev=3b743852b824013b4c6f16fbe7668882adb3e9af
 
 schemas=$(mktemp -d)
 trap 'rm -rf "$schemas"' EXIT
