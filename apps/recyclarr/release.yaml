@@ -1,7 +1,12 @@
 # Recyclarr: config/recyclarr.yml synced into Sonarr and Radarr once a day. A
-# one-shot (the image's entrypoint runs `recyclarr <args>`; without args it
-# would start its own cron), so no daemon, no state: /config is an emptyDir and
-# it re-clones TRaSH's guides each run. Runs as 568 with a read-only root.
+# one-shot `recyclarr sync` (without a command the image runs its server), so no
+# daemon, no state: /config is an emptyDir and it re-clones TRaSH's guides each
+# run. Runs as 568 with a read-only root.
+#
+# The image sets RECYCLARR_SERVER_URL so `recyclarr` in a container running the
+# server talks to it; its entrypoint clears it for any other command. This
+# command replaces the entrypoint, so it clears it itself: else the CLI looks
+# for a server that isn't there instead of starting its own.
 #
 # The sleep: k3s's kube-router admits a new pod's traffic about a second after
 # it starts, and a short-lived job would otherwise lose that race (the same
@@ -40,7 +45,7 @@ spec:
             image:
               repository: ghcr.io/recyclarr/recyclarr
               tag: 9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
-            command: [bash, -c, "sleep 5 && exec recyclarr sync"]
+            command: [bash, -c, "sleep 5 && unset RECYCLARR_SERVER_URL && exec recyclarr sync"]
             env:
               TZ: Europe/Paris
               HOME: /tmp
