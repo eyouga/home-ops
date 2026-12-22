@@ -11,9 +11,9 @@ metadata:
 spec:
   interval: 24h
   url: https://github.com/kubernetes-sigs/gateway-api
-  # The version Traefik's chart asks for (42.x: v1.6.3).
+  # The version Traefik's chart asks for (43.x: v1.7).
   ref:
-    tag: v1.7.0
+    tag: v1.7.1
   ignore: |
     /*
     !/config/crd/standard/

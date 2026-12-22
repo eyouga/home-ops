@@ -1,7 +1,7 @@
 # Bulk data on tank, mounted from the host (datasets in the dotfiles'
 # disko-config.nix), as static PVs like the other apps' (Pod Security
-# `restricted`, type: Directory so a pod waits for tank instead of writing
-# into the wiped root, Retain). `data` is Nextcloud's datadirectory
+# `restricted`, type: Directory, Retain; k3s runs only while the datasets
+# are mounted). `data` is Nextcloud's datadirectory
 # (/var/www/html/data, 568:568 770). `tank-data` is the one
 # torrents + media dataset (/srv/data); release.yaml mounts only its
 # torrents/, read-only at /torrents, where the External Storage mount

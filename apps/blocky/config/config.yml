@@ -7,6 +7,9 @@ ports:
   dns: 5353
   http: 4000
 connectIPVersion: v4
+# Cloudflare only. Quad9 left France on 2026-11-24 over a court's blocking
+# order and refuses every query from here; parallel_best passes a REFUSED on as
+# the answer, so an upstream that refuses fails the lookups it wins.
 upstreams:
   strategy: parallel_best
   timeout: 2s
@@ -14,8 +17,6 @@ upstreams:
     default:
       - https://1.1.1.1/dns-query
       - https://1.0.0.1/dns-query
-      - https://9.9.9.9/dns-query
-      - https://149.112.112.112/dns-query
 # Resolves the blocklist hosts. An IP literal, so blocky never depends on
 # another resolver (or on itself) to start.
 bootstrapDns:
