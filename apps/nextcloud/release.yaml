@@ -49,7 +49,7 @@ spec:
           app:
             image: &image
               repository: docker.io/library/nextcloud
-              tag: 35.0.3-fpm@sha256:7a57204ac80a5fb1bf814e8ecdc7ea532f8ec20dfe6a24889cfd8630a1084d60
+              tag: 35.0.4-fpm@sha256:7c58b50ccab5ac65a948dc2a2f5cc4319135aebe28daa09c661e0f32ed853c06
             env: &env
               TZ: Europe/Paris
               # Used by the image's nextcloud.ini.
