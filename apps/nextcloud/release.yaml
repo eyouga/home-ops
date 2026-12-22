@@ -49,7 +49,7 @@ spec:
           app:
             image: &image
               repository: docker.io/library/nextcloud
-              tag: 35.0.3-fpm@sha256:7a57204ac80a5fb1bf814e8ecdc7ea532f8ec20dfe6a24889cfd8630a1084d60
+              tag: 35.0.4-fpm@sha256:7c58b50ccab5ac65a948dc2a2f5cc4319135aebe28daa09c661e0f32ed853c06
             env: &env
               TZ: Europe/Paris
               # Used by the image's nextcloud.ini.
@@ -249,7 +249,7 @@ spec:
           app:
             image:
               repository: docker.io/valkey/valkey
-              tag: 9.1.3-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+              tag: 9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
             envFrom: *envFrom
             # A cache: nothing written to disk.
             args: [--requirepass, $(REDIS_PASSWORD), --save, "", --appendonly, "no"]

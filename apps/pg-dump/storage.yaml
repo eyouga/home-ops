@@ -1,8 +1,10 @@
 # tank/backup/dumps (dotfiles' disko-config.nix, /srv/backup/dumps), owned by
-# Postgres's uid 26 through a tmpfiles rule in zfs.nix. Static PV, so the pods
-# stay on Pod Security `restricted`. type: Directory: until tank is imported
-# the path is missing, so the job waits instead of writing into the wiped root.
-# Retain: deleting these never touches the dumps. The capacity is a label.
+# Postgres's uid 26 through a tmpfiles rule in backups.nix. Static PV, so the
+# pods stay on Pod Security `restricted`. type: Directory refuses a missing
+# path, but an unmounted dataset leaves an empty mount point that passes it:
+# k3s itself runs only while the dataset is mounted (RequiresMountsFor in the
+# dotfiles' hosts/def-jam/configuration.nix). Retain: deleting these never
+# touches the dumps. The capacity is a label.
 ---
 apiVersion: v1
 kind: PersistentVolume

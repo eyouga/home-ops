@@ -1,10 +1,11 @@
 # Bulk data on tank: the one `tank/data` dataset (dotfiles' disko-config.nix,
 # /srv/data), torrents/<category> and media/{films,series,music} side by side.
 # Static PV, so the pods stay on Pod Security `restricted` (a hostPath in the
-# pod spec would not). type: Directory: until tank is imported the path is
-# missing, so the pod waits instead of writing into the wiped root. Retain:
-# deleting these never touches the files. The capacity is a label; nothing
-# enforces it.
+# pod spec would not). type: Directory refuses a missing path, but an
+# unmounted dataset leaves an empty mount point that passes it: k3s itself
+# runs only while the dataset is mounted (RequiresMountsFor in the dotfiles'
+# hosts/def-jam/configuration.nix). Retain: deleting these never touches the
+# files. The capacity is a label; nothing enforces it.
 # Mounted whole, as one /data volume: an import from data/torrents into
 # data/media is then a hardlink (link() fails across mounts, EXDEV).
 ---
