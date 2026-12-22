@@ -9,7 +9,7 @@ import urllib.request
 import zipfile
 
 VERSION = "1.4.0"
-SHA256 = "e5badaaacaa63cfd6fe733924a05e76d75058836190398598fb24de57cd47ccd"
+SHA256 = "b0d27b8128ccc9bdca9f0962fd5fa44c5c790c34fa6c01851b73a8ac4b43a0fb"
 URL = f"https://github.com/christiaangoossens/hass-oidc-auth/releases/download/v{VERSION}/hass-oidc-auth.zip"
 TARGET = "/config/custom_components/auth_oidc"
 
