@@ -8,12 +8,12 @@ rendered=${1:?directory build.sh wrote to}
 
 # Core Kubernetes at kube_version (lib.sh), from a pinned commit.
 # renovate: datasource=git-refs depName=https://github.com/yannh/kubernetes-json-schema currentValue=master
-core_rev=e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1
+core_rev=d1c4696e4196b30341bd6831f1eaead0585ce936
 # Flux's schemas at the version running here.
 flux_version=$(sed -nE 's/^# Flux Version: (v.+)$/\1/p' clusters/def-jam/flux-system/gotk-components.yaml)
 # Every other CRD (cert-manager, CNPG, Gateway API, MetalLB, Prometheus Operator, Traefik).
 # renovate: datasource=git-refs depName=https://github.com/datreeio/CRDs-catalog currentValue=main
-catalog_rev=a156431e79b70bc42c4a280a90abc1d5f1045e69
+catalog_rev=3b743852b824013b4c6f16fbe7668882adb3e9af
 
 schemas=$(mktemp -d)
 trap 'rm -rf "$schemas"' EXIT
