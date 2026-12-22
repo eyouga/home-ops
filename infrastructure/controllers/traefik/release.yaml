@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: traefik
-      version: 42.4.3
+      version: 43.3.1
       sourceRef:
         kind: HelmRepository
         name: traefik
@@ -23,10 +23,10 @@ spec:
               name: traefik-traefik
             patch: |
               - op: test
-                path: /rules/3/resources
+                path: /rules/2/resources
                 value: [secrets]
               - op: remove
-                path: /rules/3
+                path: /rules/2
   values:
     # Only the namespaces with a route or a Middleware, and its own (the Gateway,
     # its certificate): it reads every Secret where it watches (rbac.yaml). A route
