@@ -93,9 +93,10 @@ spec:
             port: 9091
 
     persistence:
-      config:
+      # config/ (kustomization.yaml's configMapGenerator).
+      files:
         type: configMap
-        name: authelia-config
+        name: authelia-files
         globalMounts:
           - path: /config
             readOnly: true
