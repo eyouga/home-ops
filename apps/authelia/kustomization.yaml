@@ -14,11 +14,8 @@ resources:
   - route.yaml
 # Hashed name, so editing the configuration rolls the pod. That ends everyone's
 # session: they live in memory.
-# shape: files-name: authelia-config and the volume `config`, not authelia-files
-# and `files`: renaming them would roll it. TEMPORARY: until Authentik replaces
-# Authelia.
 configMapGenerator:
-  - name: authelia-config
+  - name: authelia-files
     namespace: authelia
     files:
       - config/configuration.yml
