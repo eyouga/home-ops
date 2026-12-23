@@ -35,6 +35,10 @@ Versions are in each `release.yaml`; git is the truth.
   listener, which needs both the namespace label `eyouga.fr/public: "true"` and
   `sectionName: public` on the route. Never forward the router to the main
   HTTPS port: Traefik routes by name, so that would publish everything.
+- **From away:** NetBird (`apps/netbird`). Its peers come in on the `public`
+  listener, and STUN on UDP 3478 at its own address, `192.168.1.204`, since
+  Traefik carries no UDP. def-jam itself is the peer that routes to the LAN
+  (the dotfiles' def-jam host).
 - **Pods reaching LAN names:** from a pod, `*.eyouga.fr` goes to public DNS, so
   an app that calls one gets a `hostAliases` entry with Traefik's IP and an
   egress rule to Traefik.

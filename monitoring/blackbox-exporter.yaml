@@ -35,6 +35,7 @@ spec:
           - jellyfin.eyouga.fr
           - lidarr.eyouga.fr
           - nextcloud.eyouga.fr
+          - netbird.eyouga.fr
           - prometheus.eyouga.fr
           - prowlarr.eyouga.fr
           - radarr.eyouga.fr
@@ -112,6 +113,8 @@ spec:
         - { name: prowlarr, url: "https://prowlarr.eyouga.fr/ping", module: http_ok }
         - { name: transmission, url: "https://transmission.eyouga.fr/transmission/web/images/favicon.ico", module: http_ok }
         - { name: nextcloud, url: "https://nextcloud.eyouga.fr/status.php", module: nextcloud }
+        # Its own OIDC provider: the server, through the same route peers use.
+        - { name: netbird, url: "https://netbird.eyouga.fr/oauth2/.well-known/openid-configuration", module: http_ok }
         - { name: home-assistant, url: "https://homeassistant.eyouga.fr/manifest.json", module: http_ok }
         - { name: forgejo, url: "https://git.eyouga.fr/api/healthz", module: http_ok }
         - { name: grafana, url: "https://grafana.eyouga.fr/api/health", module: http_ok }

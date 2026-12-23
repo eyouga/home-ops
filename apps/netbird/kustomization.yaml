@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  # NB_STORE_ENCRYPTION_KEY, NB_AUTH_SECRET, NB_IDP_SESSION_COOKIE_ENCRYPTION_KEY.
+  # Losing the first makes the setup keys and tokens in its store unreadable.
+  - server.sops.yaml
+  - release.yaml
+  - route.yaml
+# Hashed name, so editing a file in config/ upgrades the HelmRelease and
+# rolls the pods; kustomizeconfig.yaml carries the hash into it.
+configMapGenerator:
+  - name: netbird-files
+    namespace: netbird
+    files:
+      - config/config.yaml
+      - config/dashboard-site.sh
+      - config/nginx.conf
+configurations:
+  - kustomizeconfig.yaml

@@ -1,0 +1,99 @@
+# netbird.eyouga.fr. Two routes, since a route's rules apply on every listener it
+# is on: on the LAN, everything; from the internet, only what NetBird's clients
+# use (upstream's "Keep the Self-Hosted Dashboard and API Private"), so the
+# dashboard and /api answer 404 there. From away, an admin reaches the
+# dashboard through NetBird itself. STUN is UDP: release.yaml's stun Service.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: netbird
+  namespace: netbird
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+      sectionName: websecure
+  hostnames: [netbird.eyouga.fr]
+  rules:
+    # gRPC, over the Service port that speaks h2c.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /management.ManagementService/
+        - path:
+            type: PathPrefix
+            value: /signalexchange.SignalExchange/
+      backendRefs:
+        - name: netbird-server
+          port: 81
+    # Relay and the browser client's WebSockets, the API, the OIDC provider.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /relay
+        - path:
+            type: PathPrefix
+            value: /ws-proxy/
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /oauth2
+      backendRefs:
+        - name: netbird-server
+          port: 80
+    - backendRefs:
+        - name: netbird-dashboard
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: netbird-public
+  namespace: netbird
+spec:
+  parentRefs:
+    # From the internet (Traefik's release.yaml, and this namespace's label).
+    - name: traefik-gateway
+      namespace: traefik
+      sectionName: public
+  hostnames: [netbird.eyouga.fr]
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /management.ManagementService/
+        - path:
+            type: PathPrefix
+            value: /signalexchange.SignalExchange/
+      backendRefs:
+        - name: netbird-server
+          port: 81
+    # The relay, and the sign-in a client starts (it goes on to Authelia).
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /relay
+        - path:
+            type: PathPrefix
+            value: /oauth2
+      backendRefs:
+        - name: netbird-server
+          port: 80
+---
+# Traefik watches this namespace for the routes, which means reading its Secrets:
+# infrastructure/controllers/traefik/rbac.yaml.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: traefik-read-secrets
+  namespace: netbird
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: traefik-read-secrets
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: traefik

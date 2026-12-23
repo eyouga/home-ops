@@ -42,6 +42,7 @@ spec:
           - jellyfin
           - lidarr
           - monitoring
+          - netbird
           - nextcloud
           - prowlarr
           - radarr
@@ -58,6 +59,7 @@ spec:
           - jellyfin
           - lidarr
           - monitoring
+          - netbird
           - nextcloud
           - prowlarr
           - radarr
@@ -122,6 +124,12 @@ spec:
         http:
           middlewares:
             - traefik-hsts@kubernetescrd
+        # NetBird's peers hold gRPC and WebSocket streams open for as long as
+        # they're up; the default 60 s cuts them each minute (upstream's Helm
+        # guide). Both listeners carry them: the LAN and the internet.
+        transport: &netbirdStreams
+          respondingTimeouts:
+            readTimeout: 0
       public:
         port: 8444
         expose:
@@ -133,6 +141,7 @@ spec:
             enabled: true
           middlewares:
             - traefik-hsts@kubernetescrd
+        transport: *netbirdStreams
     metrics:
       prometheus:
         service:

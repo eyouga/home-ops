@@ -1,0 +1,222 @@
+# NetBird: the VPN that reaches the LAN from away, through a routing peer on
+# def-jam itself (the dotfiles' hosts/def-jam). Two controllers: the combined
+# server (config/config.yaml) and the dashboard. Both images start as root;
+# both run here as uid 568: the server on 8080 by its config, the dashboard
+# through config/dashboard-site.sh and config/nginx.conf.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: netbird
+  namespace: netbird
+spec:
+  interval: 1h
+  timeout: 10m
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      server:
+        # One SQLite writer.
+        strategy: Recreate
+        pod:
+          # Its OIDC provider checks Authelia's issuer, and its own (the
+          # issuer in config.yaml) when it validates tokens. Inside the cluster
+          # these names would go to public DNS; this sends them to Traefik, as
+          # blocky does on the LAN.
+          hostAliases:
+            - ip: 192.168.1.201
+              hostnames: [netbird.eyouga.fr, auth.eyouga.fr]
+        containers:
+          app:
+            image:
+              repository: docker.io/netbirdio/netbird-server
+              tag: 0.85.2@sha256:b23f76820c34ca604f2c940096dacae626b0a5237d02ede671eac1789a6ab736
+            args: [--config, /etc/netbird/config.yaml]
+            env:
+              # Its first start would download a GeoLite database, and exit when it
+              # can't (rehearsed 2026-12-23): the NetworkPolicy allows no internet.
+              # It only feeds country posture checks and the peers' map.
+              NB_DISABLE_GEOLOCATION: "true"
+            envFrom:
+              - secretRef:
+                  name: netbird-server
+            # Its OIDC provider, on the port Traefik uses. Not :9000/health: that one
+            # dials the relay through the route, and the route reaches only Ready
+            # pods, so it would wait for itself (rehearsed 2026-12-23).
+            probes:
+              liveness: &serverProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /oauth2/.well-known/openid-configuration
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *serverProbe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /oauth2/.well-known/openid-configuration
+                    port: 8080
+                  periodSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 20m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+      dashboard:
+        strategy: RollingUpdate
+        initContainers:
+          site:
+            image: &dashboardImage
+              repository: docker.io/netbirdio/dashboard
+              tag: v2.103.1@sha256:ce099074c41c54e79bb60f46f34f711c588cabf42f8b56b3e10b5e8f38826319
+            command: [sh, /files/dashboard-site.sh]
+            # Upstream's dashboard.env for its own OIDC provider. The API and
+            # the login are this name: the dashboard runs in the browser.
+            env:
+              NETBIRD_MGMT_API_ENDPOINT: https://netbird.eyouga.fr
+              NETBIRD_MGMT_GRPC_API_ENDPOINT: https://netbird.eyouga.fr
+              AUTH_AUDIENCE: netbird-dashboard
+              AUTH_CLIENT_ID: netbird-dashboard
+              AUTH_CLIENT_SECRET: ""
+              AUTH_AUTHORITY: https://netbird.eyouga.fr/oauth2
+              USE_AUTH0: "false"
+              AUTH_SUPPORTED_SCOPES: openid profile email groups
+              AUTH_REDIRECT_URI: /nb-auth
+              AUTH_SILENT_REDIRECT_URI: /nb-silent-auth
+              LETSENCRYPT_DOMAIN: none
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext: *securityContext
+        containers:
+          app:
+            image: *dashboardImage
+            command: [nginx, -e, stderr, -c, /files/nginx.conf, -g, "daemon off;"]
+            probes:
+              liveness: &dashboardProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness: *dashboardProbe
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext: *securityContext
+
+    service:
+      server:
+        controller: server
+        ports:
+          http:
+            port: 80
+            targetPort: 8080
+          # Same port, for Traefik's gRPC routes: HTTP/2 without TLS.
+          grpc:
+            port: 81
+            targetPort: 8080
+            appProtocol: kubernetes.io/h2c
+      # STUN is UDP, which Traefik doesn't carry. Local keeps each peer's own
+      # address, which is what STUN answers with. The Freebox forwards UDP 3478
+      # here (docs/operations.md).
+      stun:
+        controller: server
+        type: LoadBalancer
+        annotations:
+          metallb.io/loadBalancerIPs: 192.168.1.204
+        externalTrafficPolicy: Local
+        ports:
+          stun:
+            port: 3478
+            protocol: UDP
+      dashboard:
+        controller: dashboard
+        ports:
+          http:
+            port: 80
+            targetPort: 8080
+
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        storageClass: fast
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        retain: true
+        advancedMounts:
+          server:
+            app:
+              - path: /var/lib/netbird
+      # config/ (kustomization.yaml's configMapGenerator).
+      files:
+        type: configMap
+        name: netbird-files
+        advancedMounts:
+          server:
+            app:
+              - path: /etc/netbird/config.yaml
+                subPath: config.yaml
+                readOnly: true
+          dashboard:
+            site:
+              - path: /files
+                readOnly: true
+            app:
+              - path: /files
+                readOnly: true
+      site:
+        type: emptyDir
+        advancedMounts:
+          dashboard:
+            site:
+              - path: /site
+            app:
+              - path: /site
+                readOnly: true
+      site-conf:
+        type: emptyDir
+        advancedMounts:
+          dashboard:
+            site:
+              - path: /site-conf
+            app:
+              - path: /site-conf
+                readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

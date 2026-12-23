@@ -78,3 +78,8 @@
         href: https://auth.eyouga.fr
         description: Compte et double authentification
         siteMonitor: https://auth.eyouga.fr/api/health
+    - NetBird:
+        icon: netbird.png
+        href: https://netbird.eyouga.fr
+        description: Accès au réseau de la maison depuis l'extérieur
+        siteMonitor: https://netbird.eyouga.fr/oauth2/.well-known/openid-configuration
