@@ -35,6 +35,17 @@ External`) and set their allowed hosts by environment.
 - **OIDC:** a client in Authelia's `configuration.yml`, its digest in Authelia's
   `secrets.sops.yaml`, the plaintext in the app's `oidc.sops.yaml`, a `hostAliases`
   entry for `auth.eyouga.fr`, and egress to Traefik in the app's NetworkPolicy.
+  The digest, from the plaintext, with nothing printed (nixpkgs' authelia is broken,
+  and the pod's CLI reads the password from a terminal or its command line only):
+
+  ```sh
+  d=$(sops decrypt --extract '["data"]["<key>"]' apps/<app>/oidc.sops.yaml | base64 -d |
+    python3 -I -c 'import sys,os,hashlib,base64;p=sys.stdin.buffer.read();s=os.urandom(16);b=lambda x:base64.b64encode(x).decode().rstrip("=").replace("+",".");print("$pbkdf2-sha512$310000$"+b(s)+"$"+b(hashlib.pbkdf2_hmac("sha512",p,s,310000,64)))') &&
+    sops set apps/authelia/secrets.sops.yaml '["stringData"]["oidc-<app>"]' "\"$d\""
+  ```
+
+  Authelia's `crypto hash validate` accepts its digests and refuses a wrong password
+  (checked 2026-12-24).
 - **Forward-auth:** copy the `Middleware` and the two rules from
   `apps/sonarr/route.yaml`, and add the app to `access_control`.
 - **A route in a new namespace:** Traefik ignores it until the namespace is in both
@@ -77,12 +88,14 @@ dashboard and its clients. Authelia is a connector inside it, kept in NetBird's
 database: the dashboard is the only way to add one. Set up once, on the LAN:
 
 1. Open `https://netbird.eyouga.fr` and create the owner account: local, and only
-   until step 4.
+   until step 4. Its wizard: Remote Network Access, the subnet `192.168.1.0/24`,
+   then skip at the routing peer: def-jam joins from the dotfiles.
 2. Settings → Identity Providers → Add, Generic OIDC: client id `netbird`, issuer
-   `https://auth.eyouga.fr`, the client secret's plaintext. Saving shows the
-   redirect URL, `…/oauth2/callback/<connector id>`.
-3. Add the `netbird` client to Authelia (Adding an app, above) with that redirect
-   URL, and `https://netbird.eyouga.fr/oauth2/logout/callback` as its logout one.
+   `https://auth.eyouga.fr`, and the plaintext of `apps/netbird/oidc.sops.yaml`
+   (`sops decrypt --extract '["data"]["client-secret"]' … | base64 -d | pbcopy`).
+3. The `netbird` client in Authelia's `configuration.yml`. Its redirect is
+   `https://netbird.eyouga.fr/oauth2/callback`: Dex sends no connector id, whatever
+   the docs show (read from its redirect to Authelia, 2026-12-24).
 4. Sign in through Authelia in a private window: the new user waits for approval.
    As the local owner, approve it and make it Owner.
 5. `localAuthDisabled: true` in `apps/netbird/config/config.yaml`. NetBird refuses

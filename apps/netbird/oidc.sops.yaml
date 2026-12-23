@@ -1,0 +1,23 @@
+apiVersion: v1
+data:
+    client-secret: ENC[AES256_GCM,data:PvNOv2WNYnR7ISif1c34/jG/AF9nI88zxOxdwTzb4DZcgSrMKHxU6Xn5y0/fttIjTw3MMGpe0IJGxhsLwHalJTJ3EbEslc/xsYHu65q8CVrAugQcZYCIBo0I+aXMPgvz,iv:dZ6OySARE2WaCtwfw1+5J1yN4IWWDhTVj1AoOVeyIis=,tag:1S3XrEkN9La2ixzvqQwVUA==,type:str]
+kind: Secret
+metadata:
+    name: netbird-oidc
+    namespace: netbird
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBBaTlFZlNoYnBGTGtMZ2Fz
+            RmRCWHpiVjRHVXVrQnF2TGhKdHNQcTkvaDNFCmUrUXpBekVLNFdsZ0VSRERuNnli
+            blppdUdtSGVQOExIUnJrUlR1RjM5UnMKLS0tIFlWcnR1MmpNank1dlRxdzVsdGov
+            VGZCNllrNkRyMjBURzVybnREVFNOUkUKhV+IT1nZ2w80bq7T0NkfORjy5ReFjd4J
+            Okn1LJ3XlBau6vyHWqupl4zQxSec8vYBkFaOmHv/fLaUolSJ9FVpAA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wg79n0lgmaaxc767tntfuly7fhhqtujr7pzuafgs9p7k3sh4tecqvccr7u
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-23T23:14:39Z"
+    mac: ENC[AES256_GCM,data:tvAd3iwXRM6shKiFiyiSIW85WEBmTQ9Bbj7JAj+3pv8UCO/jWabDnQ7ptAijgydRXQ056v9JLI/d3TBjpVhTni/ldsF201fUVEFOVJ2KBPUQ+I+4GtKo1hjFv/JFx+m6HkimxPjEdulqcTL/ytlfZFNQUnBto5OGy4blSYSGCg4=,iv:ikRcJmsWZLXBix3vpa6Dr0azxCsiGgaCl/CaAvR1jqA=,tag:tj3PuLJg4vcl5e4SAZwVlw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3
