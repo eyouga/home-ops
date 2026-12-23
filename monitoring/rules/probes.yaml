@@ -32,7 +32,8 @@ spec:
             description: "`kubectl -n traefik describe certificate`, then cert-manager's logs."
         # .github/workflows/servarr-stable.yaml publishes daily at 04:40 UTC; a failed or
         # skipped run publishes nothing, so the file ages. 30 h: one missed run, with room
-        # for GitHub starting a scheduled run late.
+        # for GitHub starting a scheduled run late. Rehearsed 2026-12-23: a copy at 60 s
+        # fired in Prometheus; promtool cases for stale, fresh and not served.
         - alert: ServarrStableListStale
           expr: >-
             probe_success{target="servarr-stable-list"} == 0
