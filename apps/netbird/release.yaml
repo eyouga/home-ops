@@ -51,9 +51,10 @@ spec:
             envFrom:
               - secretRef:
                   name: netbird-server
-            # Its OIDC provider, on the port Traefik uses. Not :9000/health: that one
-            # dials the relay through the route, and the route reaches only Ready
-            # pods, so it would wait for itself (rehearsed 2026-12-23).
+            # Its OIDC provider, on the port Traefik uses. Not :9000/health, which never
+            # passes in the combined server: it wants a listener of the relay's own,
+            # and here the relay shares the main port. It also dials the relay through
+            # the route, which reaches only Ready pods (both seen 2026-12-23).
             probes:
               liveness: &serverProbe
                 enabled: true
