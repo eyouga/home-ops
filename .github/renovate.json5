@@ -139,7 +139,7 @@
       prBodyNotes: ["Clusters and `apps/pg-dump` together; a minor restarts each database."],
     },
     {
-      description: "Rule 5: nginx's stable line has an even minor, odd is mainline",
+      description: "Rule 17: nginx's stable line has an even minor, odd is mainline",
       matchPackageNames: ["docker.io/nginxinc/nginx-unprivileged"],
       allowedVersions: "/^\\d+\\.\\d*[02468]\\.\\d+$/",
     },
@@ -175,10 +175,10 @@
 
     // ---- By hand, after reading upstream.
     {
-      description: "Rule 5: home-operations builds develop as well as stable",
+      description: "Rule 17: home-operations builds develop as well as stable",
       matchPackageNames: ["ghcr.io/home-operations/**"],
       labels: ["renovate", "check-by-hand"],
-      prBodyNotes: ["**Rule 5:** this image also builds `develop`. Merge only if the build's commit is an upstream **stable** release (see the comment at the top of the app's `release.yaml`), and update that comment."],
+      prBodyNotes: ["**Rule 17:** this image also builds upstream's `develop`. Merge only a build upstream released as stable: its GitHub release isn't a pre-release (the build number can sit a few below, on the same commit). Still open means it isn't one yet: wait, or point the branch at the newest stable build."],
     },
     {
       description: "SSO plugins: version and SHA-256 move together",
