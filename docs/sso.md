@@ -35,6 +35,17 @@ External`) and set their allowed hosts by environment.
 - **OIDC:** a client in Authelia's `configuration.yml`, its digest in Authelia's
   `secrets.sops.yaml`, the plaintext in the app's `oidc.sops.yaml`, a `hostAliases`
   entry for `auth.eyouga.fr`, and egress to Traefik in the app's NetworkPolicy.
+  The digest, from the plaintext, with nothing printed (nixpkgs' authelia is broken,
+  and the pod's CLI reads the password from a terminal or its command line only):
+
+  ```sh
+  d=$(sops decrypt --extract '["data"]["<key>"]' apps/<app>/oidc.sops.yaml | base64 -d |
+    python3 -I -c 'import sys,os,hashlib,base64;p=sys.stdin.buffer.read();s=os.urandom(16);b=lambda x:base64.b64encode(x).decode().rstrip("=").replace("+",".");print("$pbkdf2-sha512$310000$"+b(s)+"$"+b(hashlib.pbkdf2_hmac("sha512",p,s,310000,64)))') &&
+    sops set apps/authelia/secrets.sops.yaml '["stringData"]["oidc-<app>"]' "\"$d\""
+  ```
+
+  Authelia's `crypto hash validate` accepts its digests and refuses a wrong password
+  (checked 2026-12-24).
 - **Forward-auth:** copy the `Middleware` and the two rules from
   `apps/sonarr/route.yaml`, and add the app to `access_control`.
 - **A route in a new namespace:** Traefik ignores it until the namespace is in both
