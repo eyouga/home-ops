@@ -20,6 +20,7 @@
         default = pkgs.mkShellNoCC {
           packages = with pkgs; [
             actionlint
+            crane
             curl
             gitleaks
             gnutar
