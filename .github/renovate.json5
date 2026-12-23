@@ -211,7 +211,7 @@
       matchUpdateTypes: ["major"],
       draftPR: true,
       labels: ["renovate", "rung"],
-      prBodyNotes: ["**Don't merge.** `scripts/postgres-major.sh <cluster> <tag@digest>`, cluster by cluster; check the apps' supported majors first."],
+      prBodyNotes: ["**Don't merge.** `scripts/postgres-major.sh <cluster> <tag@digest>`, cluster by cluster; check the apps' supported majors first. Nextcloud's is `MAX_POSTGRES` in `apps/settings/lib/SetupChecks/SupportedDatabase.php` (35 stops at 18): all four clusters wait for it."],
     },
     {
       description: "Home Assistant jump",
