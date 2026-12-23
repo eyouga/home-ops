@@ -35,9 +35,16 @@ in README.md and docs/.
   and drop the values. Don't grep and mask afterwards. This covers any key containing
   pass, secret, token or key, and the password in a URL. Read archives in memory;
   delete scratch copies.
-- **Pull requests are the owner's click.** `gh pr merge` on Claude's own PR is
-  refused. Don't route around it: no pushing that branch to the default branch, no
-  `--auto`, no `--admin`. Renovate's open PRs are the owner's to merge or close.
+- **Claude's own pull requests are the owner's click.** Claude's permission check
+  refuses `gh pr merge` on them. Don't route around it: no pushing that branch to
+  the default branch, no `--auto`, no `--admin`.
+- **Renovate's pull requests are Claude's to handle without asking:** read upstream,
+  fix the branch, merge once CI is green and the PR's note is done, between 09:00
+  and 19:00 like Renovate's own merges, then verify on def-jam. A rung (a draft, or
+  a note that says don't merge) takes an app down: it waits for the owner's go.
+  Don't close one: Renovate then ignores that update for good.
+- **Comments on pull requests are Claude's to write:** what was checked, or why one
+  waits. They're public, like commits.
 - **Direct pushes to the default branch are normal,** through the pre-push hook, never
   with `--no-verify`. GitHub's `Bypassed rule violations` is expected.
 - **The checkouts are shared.** Other sessions work in `~/Code/home-ops` and
