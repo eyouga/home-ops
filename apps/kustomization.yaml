@@ -5,6 +5,7 @@ resources:
   - app-template.yaml
   - blocky
   - authelia
+  - netbird
   - flaresolverr
   - prowlarr
   - sonarr

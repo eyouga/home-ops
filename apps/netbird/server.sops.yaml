@@ -1,0 +1,25 @@
+apiVersion: v1
+data:
+    NB_AUTH_SECRET: ENC[AES256_GCM,data:fzyrXkwo2Hp9epgznbdpDDHXL2JDo39u9fcZubvc3kNPtQ4RJOQA50f7BFYUMPyK6Rl/CeHa9wZ8kryK,iv:2/XJhWr4KG5csplVGhhfNxFNwxhK/DOgtmbUKXSXwak=,tag:SlOcewlgNPY4MLWljXvD3w==,type:str]
+    NB_IDP_SESSION_COOKIE_ENCRYPTION_KEY: ENC[AES256_GCM,data:kKXQ2SiCvsbLb6e0rnrtc0TQGBsWfXkyPiB7mQI+F0qjlkRHajOE06nMZ1A=,iv:nlet5xdWPAEfuG8XHgUg7kj5TIcXBMoyeGARN33An7k=,tag:LH1k8REynPP4ecdEGoiJSQ==,type:str]
+    NB_STORE_ENCRYPTION_KEY: ENC[AES256_GCM,data:Xuy4i7ywjfk8oMoZY0bg3k7OkJMJiC6PT1GZQjN+xO1ldR7n1SL2imDVELROTHmtI17ZhIgTj4i4zjPR,iv:uhgG7hyM8I/yBUxePBjerOScP33F5qTjo0BATtyHzmo=,tag:WoEJ28l7GprCPt8WKKgc2Q==,type:str]
+kind: Secret
+metadata:
+    name: netbird-server
+    namespace: netbird
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNT3JRWXFPZDdLTVE4blZG
+            blVZa0l2eHZvdHpmSzFyTWZFaEt2TGcybUc0CkIyV3djMXJWOFRBb1ZPMjE3TE9h
+            QTU5TmtCUXdrTHVNUXM3eDNjMTV2ZTgKLS0tIDZaRUdCdmpBMG96clN5czBYUVJv
+            MEZSallZdStqK1Z6eE1VQWdRSjZWbFEKo8hiLgh09qQJpYYItaZajiMBkmijL/Db
+            6eFRQ4PfDjDOZoJJtUuXmVOG2mjLcoRpaSZz9rA/LpEs7M6sA9wH8w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wg79n0lgmaaxc767tntfuly7fhhqtujr7pzuafgs9p7k3sh4tecqvccr7u
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-23T22:42:12Z"
+    mac: ENC[AES256_GCM,data:kMNLlfLuBO29uTK1CBdcN7GHVcYI97AWUsyBU6b8ggX77j5bGi1G2vT0PA9DA4Iad+JKKqq1Zmxn+ZAPQq3CjB/Bqp1MBkRPGz2xdFw+mCWIwiVUp2nKQRz+A+0i5AL19fhXJV9g+r8EDJfG2h4LA6nzUjgeTIGS0IOwZ/WrGWU=,iv:3JYHqmo6wDUtoOip2p1C7xGTYjRHhxgHmP2ho1TIZFQ=,tag:U4cUM2cnDUAaJAyMcbZtqw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

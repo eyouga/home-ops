@@ -36,6 +36,7 @@ spec:
                 - prowlarr.eyouga.fr
                 - transmission.eyouga.fr
                 - nextcloud.eyouga.fr
+                - netbird.eyouga.fr
                 - homeassistant.eyouga.fr
                 - git.eyouga.fr
                 - grafana.eyouga.fr

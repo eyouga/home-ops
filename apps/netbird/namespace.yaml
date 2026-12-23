@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: netbird
+  labels:
+    # route.yaml's netbird-public: only what NetBird's clients use.
+    eyouga.fr/public: "true"
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

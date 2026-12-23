@@ -70,6 +70,24 @@ The portal can't change passwords: the file is read-only to Authelia.
 - **Authelia answers 401** instead of redirecting without `Accept: text/html`, and
   200 on any path: a probe of it checks the page's content.
 
+## NetBird
+
+NetBird's own OIDC provider (Dex, at `netbird.eyouga.fr/oauth2`) signs in its
+dashboard and its clients. Authelia is a connector inside it, kept in NetBird's
+database: the dashboard is the only way to add one. Set up once, on the LAN:
+
+1. Open `https://netbird.eyouga.fr` and create the owner account: local, and only
+   until step 4.
+2. Settings → Identity Providers → Add, Generic OIDC: client id `netbird`, issuer
+   `https://auth.eyouga.fr`, the client secret's plaintext. Saving shows the
+   redirect URL, `…/oauth2/callback/<connector id>`.
+3. Add the `netbird` client to Authelia (Adding an app, above) with that redirect
+   URL, and `https://netbird.eyouga.fr/oauth2/logout/callback` as its logout one.
+4. Sign in through Authelia in a private window: the new user waits for approval.
+   As the local owner, approve it and make it Owner.
+5. `localAuthDisabled: true` in `apps/netbird/config/config.yaml`. NetBird refuses
+   it while no connector exists; the local account stays in its database, unusable.
+
 ## Public apps
 
 A route is public only through Traefik's `public` listener: the namespace label
