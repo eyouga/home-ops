@@ -88,12 +88,14 @@ dashboard and its clients. Authelia is a connector inside it, kept in NetBird's
 database: the dashboard is the only way to add one. Set up once, on the LAN:
 
 1. Open `https://netbird.eyouga.fr` and create the owner account: local, and only
-   until step 4.
+   until step 4. Its wizard: Remote Network Access, the subnet `192.168.1.0/24`,
+   then skip at the routing peer: def-jam joins from the dotfiles.
 2. Settings → Identity Providers → Add, Generic OIDC: client id `netbird`, issuer
-   `https://auth.eyouga.fr`, the client secret's plaintext. Saving shows the
-   redirect URL, `…/oauth2/callback/<connector id>`.
-3. Add the `netbird` client to Authelia (Adding an app, above) with that redirect
-   URL, and `https://netbird.eyouga.fr/oauth2/logout/callback` as its logout one.
+   `https://auth.eyouga.fr`, and the plaintext of `apps/netbird/oidc.sops.yaml`
+   (`sops decrypt --extract '["data"]["client-secret"]' … | base64 -d | pbcopy`).
+3. The `netbird` client in Authelia's `configuration.yml`. Its redirect is
+   `https://netbird.eyouga.fr/oauth2/callback`: Dex sends no connector id, whatever
+   the docs show (read from its redirect to Authelia, 2026-12-24).
 4. Sign in through Authelia in a private window: the new user waits for approval.
    As the local owner, approve it and make it Owner.
 5. `localAuthDisabled: true` in `apps/netbird/config/config.yaml`. NetBird refuses

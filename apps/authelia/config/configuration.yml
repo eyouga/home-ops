@@ -110,6 +110,10 @@ identity_providers:
         rules:
           - subject: group:admins
             policy: two_factor
+    # For clients that read claims from the ID token only, never userinfo.
+    claims_policies:
+      id-token:
+        id_token: [email, email_verified, name, preferred_username]
     clients:
       - client_id: grafana
         client_name: Grafana
@@ -162,3 +166,17 @@ identity_providers:
         redirect_uris: [https://homeassistant.eyouga.fr/auth/oidc/callback]
         scopes: [openid, profile, groups]
         token_endpoint_auth_method: client_secret_post
+      # NetBird's own provider (Dex), through its Generic OIDC connector. It reads
+      # only the ID token, and refuses a login whose token has no email. Its
+      # redirect has no connector id (both read from Dex, 2026-12-24).
+      - client_id: netbird
+        client_name: NetBird
+        client_secret: '{{ secret "/secrets/oidc-netbird" }}'
+        authorization_policy: admins
+        consent_mode: implicit
+        claims_policy: id-token
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris: [https://netbird.eyouga.fr/oauth2/callback]
+        scopes: [openid, profile, email]
+        token_endpoint_auth_method: client_secret_basic
