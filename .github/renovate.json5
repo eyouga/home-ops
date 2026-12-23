@@ -39,6 +39,11 @@
       defaultRegistryUrlTemplate: "https://grafana.com/api/dashboards/{{packageName}}/revisions",
       transformTemplates: ['{"releases": [items.{"version": $string(revision)}]}'],
     },
+    // The *arrs' home-operations builds that upstream released as stable, with
+    // their digests: scripts/servarr-stable.sh, published daily on GitHub Pages.
+    "servarr-stable": {
+      defaultRegistryUrlTemplate: "https://eyouga.github.io/home-ops/servarr/{{packageName}}.json",
+    },
   },
   // flake.nix holds CI's tools only: see the last rule.
   lockFileMaintenance: {
@@ -55,6 +60,17 @@
       managerFilePatterns: ["/^apps/[^/]+/database\\.yaml$/"],
       matchStrings: ["imageName: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
       datasourceTemplate: "docker",
+      versioningTemplate: "docker",
+    },
+    {
+      // home-operations' tags look the same for develop and stable builds: the
+      // versions come from servarr-stable instead (rule 17).
+      customType: "regex",
+      description: "The *arrs, stable builds only",
+      managerFilePatterns: ["/^apps/(radarr|sonarr|lidarr|prowlarr)/release\\.yaml$/"],
+      matchStrings: ["repository: ghcr\\.io/home-operations/(?<packageName>radarr|sonarr|lidarr|prowlarr)\\n(?:\\s*#.*\\n)*\\s*tag: (?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      depNameTemplate: "ghcr.io/home-operations/{{packageName}}",
+      datasourceTemplate: "custom.servarr-stable",
       versioningTemplate: "docker",
     },
     {
@@ -175,10 +191,15 @@
 
     // ---- By hand, after reading upstream.
     {
-      description: "Rule 17: home-operations builds develop as well as stable",
-      matchPackageNames: ["ghcr.io/home-operations/**"],
-      labels: ["renovate", "check-by-hand"],
-      prBodyNotes: ["**Rule 17:** this image also builds upstream's `develop`. Merge only a build upstream released as stable: its GitHub release isn't a pre-release (the build number can sit a few below, on the same commit). Still open means it isn't one yet: wait, or point the branch at the newest stable build."],
+      description: "Rule 17: the *arrs' versions come from servarr-stable, not the registry's tags",
+      matchManagers: ["flux"],
+      matchPackageNames: ["ghcr.io/home-operations/radarr", "ghcr.io/home-operations/sonarr", "ghcr.io/home-operations/lidarr", "ghcr.io/home-operations/prowlarr"],
+      enabled: false,
+    },
+    {
+      description: "The *arrs: a stable build, whose database only migrates forward",
+      matchDatasources: ["custom.servarr-stable"],
+      prBodyNotes: ["Upstream released this build as stable (`scripts/servarr-stable.sh`). Its SQLite migrates forward on start: snapshot `fast/k8s` first, and compare what the app holds before and after (`scripts/arr-state.sh`)."],
     },
     {
       description: "SSO plugins: version and SHA-256 move together",

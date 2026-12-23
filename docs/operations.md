@@ -43,6 +43,13 @@ stays red until the SHA-256 is committed, and prints the one the new URL serves.
 Compare it with upstream's release. Check compatibility first: Jellyfin's
 `targetAbi`, Nextcloud's `user_oidc` `max-version`.
 
+**The *arrs** (Radarr, Sonarr, Lidarr, Prowlarr): home-operations builds
+Servarr's develop feed, with tags that look the same for stable and develop
+builds. Renovate reads their versions from `scripts/servarr-stable.sh`'s lists
+instead: only the builds whose commit upstream released as stable, published
+daily on GitHub Pages by `.github/workflows/servarr-stable.yaml`. A failed run
+leaves yesterday's lists; it shows red in the repository's Actions tab.
+
 ## Rollback
 
 `scripts/rollback.sh <app> --revert <sha>`, without `--yes`, prints its plan and
