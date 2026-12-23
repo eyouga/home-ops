@@ -48,7 +48,8 @@ Servarr's develop feed, with tags that look the same for stable and develop
 builds. Renovate reads their versions from `scripts/servarr-stable.sh`'s lists
 instead: only the builds whose commit upstream released as stable, published
 daily on GitHub Pages by `.github/workflows/servarr-stable.yaml`. A failed run
-leaves yesterday's lists; it shows red in the repository's Actions tab.
+leaves yesterday's lists and shows red in the repository's Actions tab; a list
+left unpublished past a missed run reaches the phone (`ServarrStableListStale`).
 
 ## Rollback
 
