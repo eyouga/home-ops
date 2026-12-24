@@ -115,3 +115,8 @@ read -rs 'pw?New password: ' && print -rn -- "$pw" | kubectl -n netbird exec -i 
 A route is public only through Traefik's `public` listener: the namespace label
 `eyouga.fr/public: "true"` **and** `sectionName: public` on the route. Everything
 else is LAN only.
+
+Two apps are public: NetBird, for its peers (gRPC, `/relay`, `/oauth2`), and
+Authelia, where NetBird's sign-in leads. Every other app, Nextcloud and Jellyfin
+included, is reached from away through NetBird (decided 2026-12-24): the internet
+sees two sign-in pages and NetBird's own traffic, nothing else.
