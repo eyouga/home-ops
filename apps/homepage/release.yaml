@@ -39,6 +39,7 @@ spec:
                 - netbird.eyouga.fr
                 - homeassistant.eyouga.fr
                 - git.eyouga.fr
+                - notes.eyouga.fr
                 - grafana.eyouga.fr
                 - prometheus.eyouga.fr
                 - alertmanager.eyouga.fr

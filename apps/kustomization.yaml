@@ -15,6 +15,7 @@ resources:
   - jellyfin
   - gitea
   - nextcloud
+  - trilium
   - home-assistant
   - homepage
   - seerr
