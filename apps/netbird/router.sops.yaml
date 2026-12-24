@@ -1,0 +1,23 @@
+apiVersion: v1
+data:
+    setup-key: ENC[AES256_GCM,data:4nwn1ueAXP9JrboWmAJNr4XGrBeKrI70mFNW1E6235Zh0wGAFrbwGBCPp+14DRT3,iv:DztcGUDw8pVo7Kti0vRMJwkOEN6CpNA3cyT0EXpSTT4=,tag:rHKQRwSZn4JYenRN1t5eJw==,type:str]
+kind: Secret
+metadata:
+    name: netbird-router
+    namespace: netbird
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6RW1CY1djM0hYRDZtb0pl
+            OFVLeEJCcTd4c3ErdGFzNitJRWUrbFJHYlNBCnhIdlMrKzdwT0xZRXJHSzlINWZS
+            VzRKNmhpRkIwSXZoRU9YQWNmeDVIT0kKLS0tIDdPZkJzSUVsZTl5U3RMTXlKa2hD
+            Yk4wYlNkSUtHSkpwTmw2VUhScHMxM3cKKd6w5bxNIU67pR6X35JoxkShjWwfx6nQ
+            tZy/nGiYipVisBwi1o3ayqbPwT0AM4/KfNZKANaomBKTURXSqRWUZA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wg79n0lgmaaxc767tntfuly7fhhqtujr7pzuafgs9p7k3sh4tecqvccr7u
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T02:34:20Z"
+    mac: ENC[AES256_GCM,data:Z8KdfurD3MDGTx7O+HEyfOtX5YgRUQvUZJ7zdvenFZh9RyjcWvCaVwNgekcTYTl+EU2RyiyrDWU2oitbDeuo9BKC0KMX0OOop/DujkQojj40W5M1+VZmsSFWj5DUE+FeG8rmozKlymKTBU23naiaEByldyi/I7HTY1r7jNL6xrM=,iv:DZLmUIslZ55vPpufOKBDQdveFOrKlrxS7AZ5cQgEfuE=,tag:sieWQnwgm1XwV2rBw/2oKA==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

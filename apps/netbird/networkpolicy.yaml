@@ -1,6 +1,7 @@
-# Default deny, then the real paths: Traefik to both, STUN from anywhere, and
-# the server to Traefik for the two OIDC issuers. No internet: nothing in it
-# calls home (config/config.yaml).
+# Default deny, then the real paths: Traefik to the server and the dashboard,
+# STUN from anywhere, the server to Traefik for the two OIDC issuers, and the
+# routing peer to Traefik, blocky and the Freebox's admin page only. No
+# internet: nothing in it calls home (config/config.yaml).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -71,3 +72,54 @@ spec:
       ports:
         - { port: 8080, protocol: TCP }
   egress: []
+---
+# What a peer away from home can reach, whatever NetBird's rules allow: the
+# apps through Traefik, blocky for their names, and the Freebox's admin page.
+# Nothing else on the LAN.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: router
+  namespace: netbird
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/controller: router
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    # kube-dns.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    # NetBird's server (release.yaml's hostAliases), and the peers' HTTPS.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { port: 8443, protocol: TCP }
+    # The peers' DNS (NetBird's nameserver for eyouga.fr is blocky).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: blocky
+      ports:
+        - { port: 5353, protocol: UDP }
+        - { port: 5353, protocol: TCP }
+    # mafreebox.freebox.fr: Free's address for every Freebox, which each
+    # Freebox answers on its own LAN. NetBird routes it as a resource of its
+    # own. The only pod allowed there.
+    - to:
+        - ipBlock:
+            cidr: 212.27.38.253/32
+      ports:
+        - { port: 80, protocol: TCP }
+        - { port: 443, protocol: TCP }

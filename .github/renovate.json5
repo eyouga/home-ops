@@ -129,7 +129,7 @@
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest"],
       matchPackageNames: ["!ghcr.io/authelia/authelia", "!docker.io/library/nextcloud", "!docker.io/nginxinc/nginx-unprivileged", "!ghcr.io/jellyfin/jellyfin",
-        "!docker.io/netbirdio/netbird-server", "!docker.io/netbirdio/dashboard"],
+        "!docker.io/netbirdio/netbird-server", "!docker.io/netbirdio/dashboard", "!docker.io/netbirdio/netbird"],
       groupName: "rebuilt images",
       schedule: ["on the first day of the month"],
     },
@@ -172,7 +172,7 @@
       description: "Security-sensitive tier",
       // nginx is what stands in front of Nextcloud.
       matchPackageNames: ["ghcr.io/authelia/authelia", "docker.io/library/nextcloud", "docker.io/nginxinc/nginx-unprivileged", "ghcr.io/jellyfin/jellyfin", "traefik", "cert-manager",
-        "docker.io/netbirdio/netbird-server", "docker.io/netbirdio/dashboard"],
+        "docker.io/netbirdio/netbird-server", "docker.io/netbirdio/dashboard", "docker.io/netbirdio/netbird"],
       matchUpdateTypes: ["patch", "digest"],
       automerge: true,
       minimumReleaseAge: "3 days",

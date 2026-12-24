@@ -1,8 +1,8 @@
-# NetBird: the VPN that reaches the LAN from away, through a routing peer on
-# def-jam itself (the dotfiles' hosts/def-jam). Two controllers: the combined
-# server (config/config.yaml) and the dashboard. Both images start as root;
-# both run here as uid 568: the server on 8080 by its config, the dashboard
-# through config/dashboard-site.sh and config/nginx.conf.
+# NetBird: the VPN that reaches the apps from away. Three controllers: the
+# combined server (config/config.yaml), the dashboard, and the routing peer.
+# The server and dashboard images start as root; all three run here as uid
+# 568: the server on 8080 by its config, the dashboard through
+# config/dashboard-site.sh and config/nginx.conf.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -138,6 +138,70 @@ spec:
               limits:
                 memory: 64Mi
             securityContext: *securityContext
+      # The routing peer: a NetBird client in userspace mode (the rootless
+      # image), no capabilities. It checks each packet against NetBird's rules
+      # by the address the peer asked for, then opens the connection itself, so
+      # the Service addresses reach Traefik and blocky. On def-jam's host the
+      # kernel turns those addresses into pod addresses before NetBird's
+      # firewall looks, which then drops them (2026-12-24). Its NetworkPolicy
+      # lets it reach only Traefik, blocky and the Freebox's admin page. The
+      # setup key works once: the peer's identity then lives in its state, on
+      # the `router` volume.
+      router:
+        strategy: Recreate
+        pod:
+          # NetBird's server through Traefik, as the server reaches itself.
+          hostAliases:
+            - ip: 192.168.1.201
+              hostnames: [netbird.eyouga.fr]
+        containers:
+          app:
+            image:
+              repository: docker.io/netbirdio/netbird
+              tag: 0.85.2-rootless@sha256:f6fe2c063947da607aeeee19ea8f0d24b28440e2f9a1db40e21c1e5afa9e2b83
+            env:
+              NB_MANAGEMENT_URL: https://netbird.eyouga.fr
+              NB_SETUP_KEY_FILE: /secrets/setup-key
+              NB_HOSTNAME: router
+              # The image would also pass traffic for its own address to local
+              # services; there are none.
+              NB_ENABLE_NETSTACK_LOCAL_FORWARDING: "false"
+              NB_LOG_FILE: console
+            # The client's own checks: the daemon answers; it isn't waiting for a
+            # login; management, signal and the relay are connected.
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: [/usr/local/bin/netbird, status, --check, live]
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: [/usr/local/bin/netbird, status, --check, ready]
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: [/usr/local/bin/netbird, status, --check, startup]
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext: *securityContext
 
     service:
       server:
@@ -173,6 +237,9 @@ spec:
 
     persistence:
       data:
+        # Its name from before the router's volume: with two volumes,
+        # app-template would call this one netbird-data, a new empty claim.
+        forceRename: netbird
         type: persistentVolumeClaim
         storageClass: fast
         accessMode: ReadWriteOnce
@@ -221,3 +288,22 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      # The routing peer's identity (its WireGuard key) and state.
+      router:
+        type: persistentVolumeClaim
+        storageClass: fast
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        retain: true
+        advancedMounts:
+          router:
+            app:
+              - path: /var/lib/netbird
+      router-key:
+        type: secret
+        name: netbird-router
+        advancedMounts:
+          router:
+            app:
+              - path: /secrets
+                readOnly: true
