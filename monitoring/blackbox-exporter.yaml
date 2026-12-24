@@ -36,6 +36,7 @@ spec:
           - lidarr.eyouga.fr
           - nextcloud.eyouga.fr
           - netbird.eyouga.fr
+          - notes.eyouga.fr
           - prometheus.eyouga.fr
           - prowlarr.eyouga.fr
           - radarr.eyouga.fr
@@ -117,6 +118,7 @@ spec:
         - { name: netbird, url: "https://netbird.eyouga.fr/oauth2/.well-known/openid-configuration", module: http_ok }
         - { name: home-assistant, url: "https://homeassistant.eyouga.fr/manifest.json", module: http_ok }
         - { name: forgejo, url: "https://git.eyouga.fr/api/healthz", module: http_ok }
+        - { name: trilium, url: "https://notes.eyouga.fr/api/health-check", module: http_ok }
         - { name: grafana, url: "https://grafana.eyouga.fr/api/health", module: http_ok }
         - { name: prometheus, url: "https://prometheus.eyouga.fr/-/healthy", module: http_ok }
         - { name: alertmanager, url: "https://alertmanager.eyouga.fr/-/healthy", module: http_ok }

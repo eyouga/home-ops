@@ -49,6 +49,7 @@ spec:
           - seerr
           - sonarr
           - transmission
+          - trilium
           - traefik
       kubernetesCRD:
         namespaces:
@@ -66,6 +67,7 @@ spec:
           - seerr
           - sonarr
           - transmission
+          - trilium
           - traefik
       # Routes are HTTPRoutes only; no Ingress objects in this cluster.
       kubernetesIngress:

@@ -1,0 +1,58 @@
+# Default deny, then the real paths: Traefik to the UI and the sync API,
+# Authelia through Traefik, and the internet for what a note pulls in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: trilium
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: trilium
+  namespace: trilium
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: trilium
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # Web UI, and the desktop and Android apps' sync.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { port: 8080, protocol: TCP }
+  egress:
+    # kube-dns, for the internet's names.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    # auth.eyouga.fr (release.yaml's hostAliases): traffic to the LoadBalancer IP
+    # reaches Traefik's pods on 8443.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { port: 8443, protocol: TCP }
+    # The images of pasted web pages, which it downloads to keep offline, and link
+    # previews. Not the LAN: a note's URL can name anything.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { port: 80, protocol: TCP }
+        - { port: 443, protocol: TCP }

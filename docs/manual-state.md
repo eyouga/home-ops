@@ -26,6 +26,11 @@ occ user_oidc:provider authelia --clientid=nextcloud --clientsecret="$OIDC_CLIEN
 occ config:app:set --type=string --value=0 user_oidc allow_multiple_user_backends
 ```
 
+**Trilium:** the provider is in git (`apps/trilium/release.yaml`); using it is a
+choice in its database. In Options → Password & Auth: "Sign-in with" OpenID
+Connect, then "Connect account" and sign in through Authelia. Until both, its
+password form stays open.
+
 Grafana, Jellyfin and Home Assistant take their sign-in from files in git.
 
 ## In an app's UI
@@ -37,5 +42,8 @@ Grafana, Jellyfin and Home Assistant take their sign-in from files in git.
 - **The *arrs:** root folders under `/data/media`, Transmission as the download
   client (each with its own category), and Prowlarr's indexers, synced to the
   others. Quality profiles are in git (`apps/recyclarr`).
+- **Trilium:** its knowledge base came from a desktop app, which pushed it into the
+  empty server at its first sync (Options → Sync, the server's address, "Test
+  sync"). A rebuilt server takes the same path, or its own backups from the volume.
 - **Home Assistant:** its integrations. Transmission's is
   `transmission.transmission.svc`, port 9091, no login.

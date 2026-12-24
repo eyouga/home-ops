@@ -165,6 +165,12 @@
       matchPackageNames: ["kubernetes-sigs/gateway-api"],
       prBodyNotes: ["Must be the version Traefik's chart asks for: check its `Chart.yaml` before merging."],
     },
+    {
+      description: "Trilium's desktop and Android apps refuse to sync with another version",
+      matchPackageNames: ["docker.io/triliumnext/trilium"],
+      matchUpdateTypes: ["major", "minor", "patch"],
+      prBodyNotes: ["**Update Trilium's desktop and Android apps the same day:** a client of another version refuses to sync. Its migrations are one way: snapshot first (docs/operations.md)."],
+    },
 
     // ---- Automatic: patches and digests of what faces the world, after 3 days in
     // case a release gets pulled, and when every check is green.

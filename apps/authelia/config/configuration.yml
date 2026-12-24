@@ -180,3 +180,13 @@ identity_providers:
         redirect_uris: [https://netbird.eyouga.fr/oauth2/callback]
         scopes: [openid, profile, email]
         token_endpoint_auth_method: client_secret_basic
+      - client_id: trilium
+        client_name: Trilium
+        client_secret: '{{ secret "/secrets/oidc-trilium" }}'
+        authorization_policy: admins
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris: [https://notes.eyouga.fr/callback]
+        scopes: [openid, profile, email]
+        token_endpoint_auth_method: client_secret_basic

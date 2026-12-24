@@ -56,6 +56,11 @@
         href: https://git.eyouga.fr
         description: Miroirs des dépôts GitHub
         siteMonitor: https://git.eyouga.fr/api/healthz
+    - Trilium:
+        icon: trilium.png
+        href: https://notes.eyouga.fr
+        description: Notes
+        siteMonitor: https://notes.eyouga.fr/api/health-check
 
 - Système:
     - Grafana:

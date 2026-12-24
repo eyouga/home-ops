@@ -1,0 +1,23 @@
+apiVersion: v1
+data:
+    client-secret: ENC[AES256_GCM,data:fXizktAMAAcKG0GjwEAYKxzDqHm+y1rpPoaebCy27IsM5FnvplpZRARUflhSNJiD4sTO9h5j/dugnpd1CxDqYqZy90RIzW/9YmPaDElSb0Coz+ZIZe//yw==,iv:HdC90NEvGUj99OOFwO46k/BAy1FLvfIyTwpHds0VnrM=,tag:Kc5gDXJhmHEOrzq9qO7Obg==,type:str]
+kind: Secret
+metadata:
+    name: trilium-oidc
+    namespace: trilium
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBuRk1QM1BZendleFN2Z3Zx
+            QnV6UU44WGdPaGJxSkZ4aUkycElsNXV3UkZVCjF6c3pqbzRqUytFNW9BZFJxbS9O
+            NkRza0w1VjhMVHBXbStUNUNvUm4rN3MKLS0tIHBaVkpEOWNaWE9ZSWs0QTZkZkw5
+            RnREWTFYWSsvMWpQZHVUN05XUHlHUEUKgOJSu2b05LQSRIEDjQti+lXMQvmmjlCB
+            bwHqIZOTnRnrWwAsi/PBVJwr7X7rd1f8FqAzAd07qMXfUHAL1ejSuA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wg79n0lgmaaxc767tntfuly7fhhqtujr7pzuafgs9p7k3sh4tecqvccr7u
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T04:26:54Z"
+    mac: ENC[AES256_GCM,data:6b8Gf9luVWWgFAEBRM5+fTKUnnhxmaI0pytYHxo8/2xKpm9RdcIN+N8FeBvF77+4Tj8L+UIc7kz7KcERwlYefcSqyXNTvFzWGde7MJ6p9B8vyEoFveSwZRFOsBSMPMIiOeCDSJ4ytUzZvMc1dNh5EaxuxN0OK+IVEygVmKeFzEI=,iv:KRu2sIbzAWHiLGwx2NLPLO20WMELqLsFH/0/3HG+jTc=,tag:DIT3yMsyBFY1p7nyb8slOg==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3
