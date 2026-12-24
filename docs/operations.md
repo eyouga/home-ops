@@ -35,8 +35,8 @@ compared before and after), `jellyfin-state.sh` (counts to compare across rungs)
 `arr-api.sh` and `arr-state.sh` (the *arrs' API). Forgejo: `forgejo manager
 flush-queues` before, `forgejo doctor check --all` after. The *arrs go straight to
 the current stable: their SQLite migrates on start. Trilium: its desktop and
-Android apps are updated the same day, since they refuse to sync with another
-version.
+Android apps are updated the same day: they refuse a server on another sync
+protocol, and upstream wants the same version on both.
 
 **A plugin pinned by version and checksum** (Jellyfin's SSO plugin in
 `apps/jellyfin/config/install-sso.py`, Home Assistant's `auth_oidc` in

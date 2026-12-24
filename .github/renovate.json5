@@ -166,10 +166,10 @@
       prBodyNotes: ["Must be the version Traefik's chart asks for: check its `Chart.yaml` before merging."],
     },
     {
-      description: "Trilium's desktop and Android apps refuse to sync with another version",
+      description: "Trilium's desktop and Android apps refuse another sync protocol",
       matchPackageNames: ["docker.io/triliumnext/trilium"],
       matchUpdateTypes: ["major", "minor", "patch"],
-      prBodyNotes: ["**Update Trilium's desktop and Android apps the same day:** a client of another version refuses to sync. Its migrations are one way: snapshot first (docs/operations.md)."],
+      prBodyNotes: ["**Update Trilium's desktop and Android apps the same day:** a client on another sync protocol (`SYNC_VERSION` in the release's `app_info.ts`) refuses to sync, and upstream wants the same version on both. Its migrations are one way: snapshot first (docs/operations.md)."],
     },
 
     // ---- Automatic: patches and digests of what faces the world, after 3 days in

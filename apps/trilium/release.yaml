@@ -1,8 +1,10 @@
 # Trilium: notes, at notes.eyouga.fr. One container, its knowledge base in
 # SQLite on the data volume, with its own daily, weekly and monthly backups next
-# to it. The desktop and Android apps keep a full copy each and sync with it;
-# they refuse a server of another version, so an upgrade updates them the same
-# day (Renovate's note). Migrations are one way.
+# to it. The desktop and Android apps keep a full copy each and sync with it.
+# They refuse a server on another sync protocol (`SYNC_VERSION` in its
+# app_info.ts: 41 from 0.107.0 to 0.108.1), and upstream wants the same version
+# on both, so an upgrade updates them the same day (Renovate's note).
+# Migrations are one way.
 # The image starts as root by default; run as 568 with a read-only root
 # instead (checked 2026-12-24: it starts and answers its health check).
 apiVersion: helm.toolkit.fluxcd.io/v2
