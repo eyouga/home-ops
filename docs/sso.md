@@ -89,7 +89,9 @@ database: the dashboard is the only way to add one. Set up once, on the LAN:
 
 1. Open `https://netbird.eyouga.fr` and create the owner account: local, and only
    until step 4. Its wizard: Remote Network Access, the subnet `192.168.1.0/24`,
-   then skip at the routing peer: def-jam joins from the dotfiles.
+   then skip at the routing peer: the cluster's router joins with a setup key of
+   its own (`apps/netbird/router.sops.yaml`), made under Setup Keys with the
+   group **Routing Peers**.
 2. Settings → Identity Providers → Add, Generic OIDC: client id `netbird`, issuer
    `https://auth.eyouga.fr`, and the plaintext of `apps/netbird/oidc.sops.yaml`
    (`sops decrypt --extract '["data"]["client-secret"]' … | base64 -d | pbcopy`).

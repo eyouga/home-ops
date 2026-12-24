@@ -38,8 +38,9 @@ Versions are in each `release.yaml`; git is the truth.
 - **From away:** NetBird (`apps/netbird`), for every app: only NetBird and
   Authelia are public ([sso.md](sso.md), "Public apps"). Its peers come in on the `public`
   listener, and STUN on UDP 3478 at its own address, `192.168.1.204`, since
-  Traefik carries no UDP. def-jam itself is the peer that routes to the LAN
-  (the dotfiles' def-jam host).
+  Traefik carries no UDP. The peer that routes is a NetBird client in the
+  cluster, in userspace, which can reach only Traefik, blocky and the
+  Freebox's admin page (`mafreebox.freebox.fr`).
 - **Pods reaching LAN names:** from a pod, `*.eyouga.fr` goes to public DNS, so
   an app that calls one gets a `hostAliases` entry with Traefik's IP and an
   egress rule to Traefik.
