@@ -158,7 +158,7 @@ spec:
           app:
             image:
               repository: docker.io/netbirdio/netbird
-              tag: 0.85.2-rootless@sha256:f6fe2c063947da607aeeee19ea8f0d24b28440e2f9a1db40e21c1e5afa9e2b83
+              tag: 0.86.0-rootless@sha256:7d347a6ef65b9ff7453ed8a9d7bcd64ddbcf3fc883bd3736aeea4fc7e3f913d1
             env:
               NB_MANAGEMENT_URL: https://netbird.eyouga.fr
               NB_SETUP_KEY_FILE: /secrets/setup-key
