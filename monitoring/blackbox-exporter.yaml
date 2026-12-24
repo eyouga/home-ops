@@ -3,9 +3,9 @@
 # route has one open path that reaches the app (a 302 from Authelia would prove nothing
 # about the app behind it). From inside the cluster: not a check of the internet's
 # way in, which doesn't exist yet (MIGRATION.md §11). rules/probes.yaml alerts;
-# scripts/ci/probes.sh fails a new route without a target here. One target isn't a
-# route: the *arrs' stable-build list on GitHub Pages, whose Last-Modified is its last
-# publish (docs/operations.md, "The *arrs").
+# scripts/ci/probes.sh fails a new route without a target here. Two targets aren't
+# routes: the *arrs' stable-build list on GitHub Pages, whose Last-Modified is its last
+# publish (docs/operations.md, "The *arrs"), and Transmission's VPN (same file).
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -89,6 +89,13 @@ spec:
             fail_if_header_not_matches:
               - header: Location
                 regexp: '^https://auth\.eyouga\.fr/'
+        # Plain HTTP, inside the cluster.
+        http_internal:
+          prober: http
+          timeout: 10s
+          http:
+            preferred_ip_protocol: ip4
+            valid_status_codes: [200]
         # Still a list with releases in it, not GitHub's 404 page.
         servarr_list:
           <<: *http
@@ -133,5 +140,7 @@ spec:
         - { name: seerr-gate, url: "https://seerr.eyouga.fr/", module: login_gate }
         - { name: prometheus-gate, url: "https://prometheus.eyouga.fr/", module: login_gate }
         - { name: alertmanager-gate, url: "https://alertmanager.eyouga.fr/", module: login_gate }
+        # Not a route: gluetun's own check of Transmission's tunnel.
+        - { name: transmission-vpn, url: "http://transmission.transmission.svc:9999/", module: http_internal }
         # Not a route (see the top). One file is enough: a run publishes all four or none.
         - { name: servarr-stable-list, url: "https://eyouga.github.io/home-ops/servarr/radarr.json", module: servarr_list }

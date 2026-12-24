@@ -1,8 +1,8 @@
 # Bulk data on tank: the one `tank/data` dataset (dotfiles' disko-config.nix,
 # /srv/data), torrents/<category> and media/{films,series,music} side by side.
-# Static PV, so the pods stay on Pod Security `restricted` (a hostPath in the
-# pod spec would not). type: Directory refuses a missing path, but an
-# unmounted dataset leaves an empty mount point that passes it: k3s itself
+# Static PV, like the other apps', which Pod Security `restricted` needs (this
+# namespace can't have it: namespace.yaml). type: Directory refuses a missing
+# path, but an unmounted dataset leaves an empty mount point that passes it: k3s itself
 # runs only while the dataset is mounted (RequiresMountsFor in the dotfiles'
 # hosts/def-jam/configuration.nix). Retain: deleting these never touches the
 # files. The capacity is a label; nothing enforces it.

@@ -3,6 +3,8 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - networkpolicy.yaml
+  # Proton VPN's WireGuard private key (docs/operations.md, "Transmission's VPN").
+  - vpn.sops.yaml
   - storage.yaml
   - release.yaml
   - route.yaml
@@ -12,6 +14,7 @@ configMapGenerator:
   - name: transmission-files
     namespace: transmission
     files:
+      - config/forwarded-port.sh
       - config/settings.json
 configurations:
   - kustomizeconfig.yaml

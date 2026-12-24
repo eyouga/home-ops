@@ -105,6 +105,45 @@ repository passed `fsck` with refs identical to live, and cloned. Run it after a
 change to the backups. It exercises Forgejo only; the other dumps have only been
 read back as valid archives.
 
+## Transmission's VPN
+
+Transmission's pod reaches the internet only through a WireGuard tunnel to Proton
+VPN, which gluetun runs as a sidecar in the same network
+(`apps/transmission/release.yaml`). Trackers, peers and DNS all go through it; the
+web UI and the *arrs reach the pod as before.
+
+**If the tunnel is down, nothing leaves.** Two locks, each enough alone:
+gluetun's firewall in the pod, which passes only the tunnel, and the
+NetworkPolicy, which passes only WireGuard's port. gluetun reconnects by itself.
+Meanwhile the web UI and the *arrs still reach Transmission, and
+`TransmissionVPNDown` reaches the phone after ten minutes: blackbox asks gluetun's
+health port (9999), open to it alone.
+`kubectl -n transmission logs deploy/transmission -c gluetun` says why. At a start,
+Transmission waits for the firewall, not for the tunnel.
+
+**The peer port** is one Proton picks, and changes when the tunnel reconnects. The
+`port` container gives it to Transmission (`config/forwarded-port.sh`). The router
+forwards nothing.
+
+**The key** is `apps/transmission/vpn.sops.yaml`, made at account.proton.me (VPN →
+WireGuard, with "NAT-PMP (Port Forwarding)" on) and valid for a year: extend it
+there before it ends. One key works for every server; `SERVER_COUNTRIES` picks
+where the tunnel comes out. To replace it:
+`SOPS_EDITOR=nvim sops edit apps/transmission/vpn.sops.yaml`.
+
+**Rehearsed 2026-12-24** in a throwaway namespace, with a dead endpoint, then the
+real key:
+
+- Each lock alone stopped TCP, DNS and the LAN; with both off the same test got out.
+- Started with no VPN: the UI and RPC answered, nothing else left the pod.
+- Tunnel cut during a download: nothing got out, the UI stayed up, and the health
+  port said so within two and a half minutes. Back 8 s after the cut ended, and the download went on.
+- gluetun crashed: the UI came back in a second, the tunnel by itself.
+- The forwarded port answered from outside, usually from its first renewal, 45 s
+  after the start.
+
+Not rehearsed: the key expiring.
+
 ## Monitoring
 
 - **Where alerts go:** Alertmanager pushes to ntfy (a private topic, a phone). Its

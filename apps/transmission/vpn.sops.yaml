@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: transmission-vpn
+    namespace: transmission
+stringData:
+    wireguard_private_key: ENC[AES256_GCM,data:V8mqGC9vHjwPlQ30s566DdcYVDN7Bls/boBKzV0Bbl4nH0906+lW7hFTDgY=,iv:ujyrJM/SBokcDKsM0EXv3F1+1p3fzYfgUKEI1PXA8uI=,tag:TYLRqxOK/r4m8MZybpXrcQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQZ25FNVhxZ1h6QUJQeTdp
+            NkdsLzhTaTgwVk4xV1RibUlKZlJnK3pxMENBClU0V2Z4SzUxNWZydGN0OU14bjdo
+            MFN6TmQ1VjZBTyt4djQvU1NvbFNVUlEKLS0tIDhCakUrbVVBRDE4N2t3ejdCTTNL
+            TGhKcnphdVFLTW9RdGF2ZTRzTmFqeEEK1xHHEK6vn13irF722ywe3jZD+DHV3yud
+            h0A1UKtpz7Vvo0GiTGvZ+htwI6slZvmlFQ9C8UoPzVnb2O0u6ikYmQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wg79n0lgmaaxc767tntfuly7fhhqtujr7pzuafgs9p7k3sh4tecqvccr7u
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T12:49:13Z"
+    mac: ENC[AES256_GCM,data:AIfwA4r2aDOimybnSng9lnaoZNfKSUL/o0l/KcWX27Z/ekEQvhGjsyzLPZCygpZqaIPnFkvQfPQqyvNddYlHS2qkdISzevnlD52/jID9d02QmjU/9+5+/zAICt+rUBTGhxby4JnIUOC6CJOpYEVo1bU4v1ZBHKS9wCXYaVKdJwA=,iv:KsRykQJxIfyPwlu+UCyVIy3PCyGaq9aO6WQv7MLAS1o=,tag:+TB3Djb18EsISU/k+L3l9g==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

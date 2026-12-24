@@ -1,5 +1,5 @@
 # What blackbox-exporter sees (../blackbox-exporter.yaml): the routes through
-# Traefik, and the *arrs' stable-build list on GitHub Pages.
+# Traefik, Transmission's VPN, and the *arrs' stable-build list on GitHub Pages.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -12,7 +12,7 @@ spec:
         # Longer than a Recreate rollout or a patch's `occ upgrade`, so a normal
         # update doesn't page; the rung scripts run with someone watching anyway.
         - alert: RouteProbeFailing
-          expr: probe_success{target!="servarr-stable-list"} == 0
+          expr: probe_success{target!~"servarr-stable-list|transmission-vpn"} == 0
           for: 10m
           labels:
             severity: warning
@@ -21,6 +21,19 @@ spec:
             description: >-
               `curl -v` it, then the app's logs. A `-gate` target means the login in front
               of the route stopped answering: if the route now answers 200, it's open.
+        # gluetun reconnects by itself, usually well within this.
+        - alert: TransmissionVPNDown
+          expr: probe_success{target="transmission-vpn"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Transmission's VPN is down: nothing downloads or seeds"
+            description: >-
+              Nothing leaks meanwhile, and the web UI still answers. Read
+              `kubectl -n transmission logs deploy/transmission -c gluetun`. The key
+              may have expired: docs/operations.md, "Transmission's VPN". If
+              RouteProbeFailing fires for transmission too, the pod itself is down.
         # cert-manager renews at 30 days left, so 14 means renewals have failed for two weeks.
         - alert: RouteCertificateExpiring
           expr: probe_ssl_earliest_cert_expiry{target!="servarr-stable-list"} - time() < 14 * 86400
