@@ -29,9 +29,10 @@ server:
   disableAnonymousMetrics: true
   auth:
     issuer: https://netbird.eyouga.fr/oauth2
-    # TEMPORARY: until Authelia is a provider here and an Authelia account owns
-    # NetBird (docs/sso.md, "NetBird"): then true, so Authelia is the only way in.
-    localAuthDisabled: false
+    # Authelia is the only way in (docs/sso.md, "NetBird"): no local password,
+    # here or on the public listener's /oauth2. NetBird refuses this while no
+    # external provider exists.
+    localAuthDisabled: true
     signKeyRefreshEnabled: true
     dashboardRedirectURIs:
       - https://netbird.eyouga.fr/nb-auth

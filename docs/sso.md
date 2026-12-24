@@ -101,6 +101,15 @@ database: the dashboard is the only way to add one. Set up once, on the LAN:
 5. `localAuthDisabled: true` in `apps/netbird/config/config.yaml`. NetBird refuses
    it while no connector exists; the local account stays in its database, unusable.
 
+A local password lost before step 5 (it happened, 2026-12-24): NetBird's admin CLI,
+with the new password on stdin.
+
+```sh
+read -rs 'pw?New password: ' && print -rn -- "$pw" | kubectl -n netbird exec -i deploy/netbird-server -- \
+  /go/bin/netbird-server admin user change-password --config /etc/netbird/config.yaml \
+  --email <the local account> --password-file - ; unset pw
+```
+
 ## Public apps
 
 A route is public only through Traefik's `public` listener: the namespace label
