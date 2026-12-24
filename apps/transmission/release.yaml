@@ -1,18 +1,22 @@
-# Transmission. Its settings live in git: config/settings.json (snake_case, the
-# 4.1 format) is copied over /config/settings.json by an init container at every
-# start, so the file in git always wins: Transmission rewrites its copy on exit
-# and whenever the web UI or RPC changes a setting, and those changes last only
-# until the next restart. TR_SAVE_VERSION_FORMAT=5 makes it write the same
-# snake_case keys back. The image templates settings.json from TRANSMISSION__*
-# env only when such variables exist; there are none here.
+# Transmission, behind gluetun: the pod's only way out is a WireGuard tunnel to
+# Proton VPN (docs/operations.md, "Transmission's VPN").
+#
+# Its settings live in git: config/settings.json (snake_case, the 4.1 format) is
+# copied over /config/settings.json by an init container at every start, so the
+# file in git always wins: Transmission rewrites its copy on exit and whenever the
+# web UI or RPC changes a setting, and those changes last only until the next
+# restart. TR_SAVE_VERSION_FORMAT=5 makes it write the same snake_case keys back.
+# The image templates settings.json from TRANSMISSION__* env only when such
+# variables exist; there are none here.
 #
 # Choices in settings.json:
 # - everything saves under /data/torrents (default); the *arrs add their
 #   category subdirectory (tv-sonarr, radarr, lidarr, prowlarr), and the seeded
 #   torrents' paths depend on it. /data is the one tank/data volume the *arrs
 #   mount too, so their imports are hardlinks. No incomplete dir.
-# - peers on 6881 (the .203 LoadBalancer below), no UPnP/NAT-PMP, no LPD
-#   (nothing to discover from a pod network).
+# - peer_port is a placeholder: Proton picks the port, and the `port` container
+#   sets it. No UPnP/NAT-PMP (gluetun asks Proton), no LPD (nothing to
+#   discover from a pod network).
 # - a bandwidth schedule: 500 kB/s down / 50 kB/s up from 06:00 to midnight
 #   every day, unlimited overnight (alt_speed_time_*; the end before the begin
 #   wraps past midnight).
@@ -36,7 +40,14 @@ spec:
     controllers:
       transmission:
         strategy: Recreate
+        annotations:
+          ignore-check.kube-linter.io/run-as-non-root: "gluetun sets up the pod's routes and firewall, as root with NET_ADMIN only; the others run as 568"
         pod:
+          # gluetun's resolver, which asks through the tunnel. The cluster's DNS
+          # would ask from the house.
+          dnsPolicy: None
+          dnsConfig:
+            nameservers: [127.0.0.1]
           securityContext:
             runAsNonRoot: true
             runAsUser: 568
@@ -44,6 +55,73 @@ spec:
             seccompProfile:
               type: RuntimeDefault
         initContainers:
+          # A sidecar that owns the network of the whole pod: its firewall drops
+          # whatever isn't in the tunnel. Tunnel down: it reconnects by itself, and
+          # the web UI and RPC stay up meanwhile. So no readiness probe on the
+          # tunnel: TransmissionVPNDown alerts instead (monitoring/rules/probes.yaml).
+          gluetun:
+            image:
+              repository: ghcr.io/qdm12/gluetun
+              tag: v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+            restartPolicy: Always
+            # The pod's network outlives this container: after a crash, what's left
+            # of the old tunnel would stop it from ever reconnecting (gluetun's
+            # wiki, "file exists"). The firewall stays, so nothing leaks meanwhile.
+            command:
+              - sh
+              - -c
+              - |
+                { ip rule del table 51820; ip -6 rule del table 51820; ip link del tun0; } 2>/dev/null
+                exec /gluetun-entrypoint
+            env:
+              TZ: Europe/Paris
+              VPN_SERVICE_PROVIDER: protonvpn
+              VPN_TYPE: wireguard
+              # The host's kernel has it, so no /dev/net/tun.
+              WIREGUARD_IMPLEMENTATION: kernelspace
+              SERVER_COUNTRIES: Switzerland,Netherlands
+              PORT_FORWARD_ONLY: "on"
+              VPN_PORT_FORWARDING: "on"
+              # From the pod network: the web UI and RPC, and the tunnel's health.
+              FIREWALL_INPUT_PORTS: 9091,9999
+              # 200 while the tunnel works, 500 otherwise. Blackbox asks it.
+              HEALTH_SERVER_ADDRESS: 0.0.0.0:9999
+              HTTP_CONTROL_SERVER_ADDRESS: 127.0.0.1:8000
+              # By address: its first check comes before its resolver is up, and
+              # by name it failed several times a second (2026-12-24).
+              HEALTH_TARGET_ADDRESSES: 1.1.1.1:443,8.8.8.8:443
+              # Its block lists could hide a tracker, and are downloaded at each start.
+              BLOCK_MALICIOUS: "off"
+              VERSION_INFORMATION: "off"
+              # Stay root: another user would mean writing /etc/passwd.
+              PUID: "0"
+              PGID: "0"
+            probes:
+              # Transmission starts once the firewall is up, tunnel or not.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: [sh, -c, "iptables -S OUTPUT | grep -qx -- '-P OUTPUT DROP'"]
+                  periodSeconds: 2
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              runAsNonRoot: false
+              runAsUser: 0
+              runAsGroup: 0
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+                add: [NET_ADMIN]
           settings:
             image: &image
               repository: ghcr.io/home-operations/transmission
@@ -85,32 +163,28 @@ spec:
               limits:
                 memory: 1Gi
             securityContext: *securityContext
+          # Tells Transmission the port Proton forwards (config/forwarded-port.sh).
+          port:
+            image: *image
+            command: [sh, /files/forwarded-port.sh]
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext: *securityContext
 
     service:
       app:
         controller: transmission
-        # With two Services the chart suffixes both names; this one is what
-        # the *arrs, Prowlarr, Home Assistant and the route call:
+        # The *arrs, Prowlarr, Home Assistant and the route call it:
         # transmission.transmission.svc.
-        forceRename: transmission
         ports:
           http:
             port: 9091
-      # Peers, on a fixed IP and port. Reachable from outside
-      # only if the router forwards 6881 to it.
-      torrent:
-        controller: transmission
-        type: LoadBalancer
-        annotations:
-          metallb.io/loadBalancerIPs: 192.168.1.203
-        externalTrafficPolicy: Local
-        ports:
-          torrent-tcp:
-            port: 6881
-            protocol: TCP
-          torrent-udp:
-            port: 6881
-            protocol: UDP
+          vpn-health:
+            port: 9999
 
     persistence:
       # Resume data, the added .torrent files, stats, DHT state.
@@ -120,10 +194,13 @@ spec:
         accessMode: ReadWriteOnce
         size: 1Gi
         retain: true
-        globalMounts:
-          - path: /config
-      # config/ (kustomization.yaml's configMapGenerator), read only by the init
-      # container.
+        advancedMounts:
+          transmission:
+            settings:
+              - path: /config
+            app:
+              - path: /config
+      # config/ (kustomization.yaml's configMapGenerator).
       files:
         type: configMap
         name: transmission-files
@@ -132,12 +209,52 @@ spec:
             settings:
               - path: /files
                 readOnly: true
+            port:
+              - path: /files
+                readOnly: true
       tmp:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
+        advancedMounts:
+          transmission:
+            app:
+              - path: /tmp
+            port:
+              - path: /tmp
+      # Where gluetun writes the forwarded port.
+      forwarded-port:
+        type: emptyDir
+        advancedMounts:
+          transmission:
+            gluetun:
+              - path: /tmp/gluetun
+            port:
+              - path: /forwarded
+                readOnly: true
+      # What gluetun writes besides: its server list, and iptables' lock.
+      gluetun:
+        type: emptyDir
+        advancedMounts:
+          transmission:
+            gluetun:
+              - path: /gluetun
+                subPath: gluetun
+              - path: /run
+                subPath: run
+      # vpn.sops.yaml, where gluetun looks for it by default.
+      vpn:
+        type: secret
+        name: transmission-vpn
+        defaultMode: 0400
+        advancedMounts:
+          transmission:
+            gluetun:
+              - path: /run/secrets/wireguard_private_key
+                subPath: wireguard_private_key
+                readOnly: true
       # storage.yaml
       tank-data:
         existingClaim: tank-data
-        globalMounts:
-          - path: /data
+        advancedMounts:
+          transmission:
+            app:
+              - path: /data

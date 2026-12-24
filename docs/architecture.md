@@ -44,6 +44,8 @@ Versions are in each `release.yaml`; git is the truth.
 - **Pods reaching LAN names:** from a pod, `*.eyouga.fr` goes to public DNS, so
   an app that calls one gets a `hostAliases` entry with Traefik's IP and an
   egress rule to Traefik.
+- **Transmission's way out** is a VPN, not the house's connection
+  ([operations.md](operations.md), "Transmission's VPN").
 - **NetworkPolicy:** every app namespace denies everything by default, then
   allows only the real paths, with a rule on **both** ends of each.
 

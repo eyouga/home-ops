@@ -1,5 +1,6 @@
 # Default deny, then: UI, the *arrs, Prowlarr and Home Assistant as RPC
-# clients, peers in and out.
+# clients, blackbox on the tunnel's health, and the VPN's encrypted packets out. Peers, trackers and DNS are inside
+# the tunnel, where no NetworkPolicy sees them.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -48,24 +49,23 @@ spec:
               kubernetes.io/metadata.name: home-assistant
       ports:
         - { port: 9091, protocol: TCP }
-    # Incoming peers, from anywhere.
-    - ports:
-        - { port: 6881, protocol: TCP }
-        - { port: 6881, protocol: UDP }
-  egress:
-    # kube-dns, for trackers and the internet.
-    - to:
+    # Whether the tunnel works (monitoring/blackbox-exporter.yaml).
+    - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: kube-system
+              kubernetes.io/metadata.name: monitoring
           podSelector:
             matchLabels:
-              k8s-app: kube-dns
+              app.kubernetes.io/name: prometheus-blackbox-exporter
       ports:
-        - { port: 53, protocol: UDP }
-        - { port: 53, protocol: TCP }
-    # Peers, trackers and DHT: any port, any protocol, public addresses only.
+        - { port: 9999, protocol: TCP }
+  egress:
+    # WireGuard to Proton's servers, and nothing else: the second kill switch,
+    # which holds even with gluetun's own firewall gone. No kube-dns either:
+    # a name looked up there would leave by the house's connection.
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
             except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { port: 51820, protocol: UDP }
