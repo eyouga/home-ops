@@ -45,5 +45,11 @@ Grafana, Jellyfin and Home Assistant take their sign-in from files in git.
 - **Trilium:** its knowledge base came from a desktop app, which pushed it into the
   empty server at its first sync (Options → Sync, the server's address, "Test
   sync"). A rebuilt server takes the same path, or its own backups from the volume.
+- **clockblock:** its accounts, devices and rules, in its database. The first
+  sign-in makes the account; the page then gives a code to type in the app, once,
+  for each device. The rules come from the first device that joins. Shutting an
+  account has no button: `kubectl -n clockblock exec deploy/clockblock --
+  /bin/clockblock-server`, then `user list` and `user disable <user>`. `check`, the
+  same way, tests its settings, its database and Authelia.
 - **Home Assistant:** its integrations. Transmission's is
   `transmission.transmission.svc`, port 9091, no login.

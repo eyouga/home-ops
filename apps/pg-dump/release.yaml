@@ -113,6 +113,22 @@ spec:
               PGPASSWORD:
                 valueFrom:
                   secretKeyRef: { name: authelia-db, key: password }
+      clockblock:
+        type: cronjob
+        cronjob:
+          <<: *cronjob
+          schedule: "20 3 * * *"
+        containers:
+          app:
+            <<: *app
+            env:
+              CLUSTER: clockblock
+              PGUSER:
+                valueFrom:
+                  secretKeyRef: { name: clockblock-db, key: username }
+              PGPASSWORD:
+                valueFrom:
+                  secretKeyRef: { name: clockblock-db, key: password }
 
     persistence:
       dumps:

@@ -16,6 +16,7 @@ resources:
   - gitea
   - nextcloud
   - trilium
+  - clockblock
   - home-assistant
   - homepage
   - seerr

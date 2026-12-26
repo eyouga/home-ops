@@ -190,3 +190,13 @@ identity_providers:
         redirect_uris: [https://notes.eyouga.fr/callback]
         scopes: [openid, profile, email]
         token_endpoint_auth_method: client_secret_basic
+      - client_id: clockblock
+        client_name: clockblock
+        client_secret: '{{ secret "/secrets/oidc-clockblock" }}'
+        authorization_policy: admins
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris: [https://clockblock.eyouga.fr/api/v1/auth/callback]
+        scopes: [openid, profile, groups]
+        token_endpoint_auth_method: client_secret_basic

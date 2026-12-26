@@ -62,6 +62,7 @@ spec:
                 operator: In
                 values:
                   - authelia
+                  - clockblock
                   - gitea
                   - home-assistant
                   - homepage

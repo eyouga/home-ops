@@ -61,6 +61,11 @@
         href: https://notes.eyouga.fr
         description: Notes
         siteMonitor: https://notes.eyouga.fr/api/health-check
+    - clockblock:
+        icon: mdi-timer-lock-outline
+        href: https://clockblock.eyouga.fr
+        description: Temps d'écran, appareils
+        siteMonitor: https://clockblock.eyouga.fr/readyz
 
 - Système:
     - Grafana:
