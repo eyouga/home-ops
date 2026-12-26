@@ -1,0 +1,114 @@
+# clockblock's sync server: screen time rules, kept the same on a person's Mac and
+# phone, and a page to add and remove those devices. One static binary, stateless:
+# everything is in its Postgres (database.yaml). Its image holds nothing else, not
+# even a shell, so its commands go through the binary (docs/manual-state.md).
+# GitHub builds the image when clockblock's repository gets a `server-v*` tag.
+# Migrations are one way: an older server refuses the database a newer one migrated.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: clockblock
+  namespace: clockblock
+spec:
+  interval: 1h
+  # The startup probe allows 5 minutes (migrations); the rest for the image, and
+  # for its Postgres to exist the first time.
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    controllers:
+      clockblock:
+        # One at a time: a new server migrates the database under the old one, and
+        # the limits on tries are counted in memory.
+        strategy: Recreate
+        pod:
+          # The issuer it checks is this name, reached through Traefik.
+          hostAliases:
+            - ip: 192.168.1.201
+              hostnames: [auth.eyouga.fr]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 568
+            runAsGroup: 568
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          app:
+            image:
+              repository: ghcr.io/eyouga/clockblock-server
+              tag: 0.0.3@sha256:dc5eab726816d742ce475e480690aee43c694d8e4e4dae98fb2f81ca94b2036f
+            env:
+              CLOCKBLOCK_DATABASE_URL: postgresql://clockblock:$(DB_PASSWORD)@clockblock-rw.databases.svc/clockblock
+              CLOCKBLOCK_PUBLIC_URL: https://clockblock.eyouga.fr
+              # Traefik, the only client the NetworkPolicy lets in: the limits on
+              # sign-ins and device codes then count each device, not Traefik.
+              CLOCKBLOCK_TRUSTED_PROXIES: 10.42.0.0/16
+              # Sign-in through Authelia, which decides who gets an account
+              # (`authorization_policy` in its configuration.yml).
+              CLOCKBLOCK_OIDC_ISSUER: https://auth.eyouga.fr
+              CLOCKBLOCK_OIDC_NAME: Authelia
+              CLOCKBLOCK_OIDC_CLIENT_ID: clockblock
+              CLOCKBLOCK_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: clockblock-oidc
+                    key: client-secret
+              CLOCKBLOCK_OIDC_SCOPES: openid profile groups
+              CLOCKBLOCK_OIDC_ADMIN_CLAIM: groups
+              CLOCKBLOCK_OIDC_ADMIN_VALUE: admins
+              # TEMPORARY: until clockblock's alpha ends: its devices run dev
+              # builds, whose rule changes apply at once instead of waiting.
+              CLOCKBLOCK_DEV_MODE: "true"
+            envFrom:
+              # DB_PASSWORD
+              - secretRef:
+                  name: clockblock-db
+            probes:
+              # Never touches the database: its outage isn't cured by a restart.
+              liveness:
+                enabled: true
+                custom: true
+                spec: &probe
+                  httpGet: &healthz
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  <<: *probe
+                  httpGet:
+                    path: /readyz
+                    port: 8080
+              # Its migrations run before the server listens.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: *healthz
+                  periodSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+
+    service:
+      app:
+        controller: clockblock
+        ports:
+          http:
+            port: 8080

@@ -23,6 +23,7 @@ keys), each revocable on its own.
 | Jellyfin | OIDC through the SSO plugin (an init container installs it); TV and phone apps through Quick Connect |
 | Home Assistant | OIDC through `auth_oidc` (an init container installs it) |
 | Trilium | OIDC (its own); its desktop and Android apps pair once with its password, then sync |
+| clockblock | OIDC (its own); its Mac and Android apps each hold a token, got once with a code from its page |
 | Seerr | forward-auth, then Jellyfin's Quick Connect |
 | the *arrs, Transmission, homepage, Prometheus, Alertmanager | forward-auth |
 
@@ -84,6 +85,10 @@ The portal can't change passwords: the file is read-only to Authelia.
   makes the web clipper's token (`/api/login/token`). Keep it long, in the vault.
   Its OIDC is live only once "Sign-in with" is OpenID and the account is connected
   ([manual-state.md](manual-state.md)).
+- **clockblock** makes an account for whoever Authelia lets in, at their first
+  sign-in: its client's `authorization_policy` is the only gate. Taking someone out
+  of Authelia ends their session within 12 hours, but their devices keep syncing
+  until `user disable` ([manual-state.md](manual-state.md)).
 - **Authelia answers 401** instead of redirecting without `Accept: text/html`, and
   200 on any path: a probe of it checks the page's content.
 

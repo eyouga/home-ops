@@ -36,6 +36,7 @@ spec:
         enabled: true
         namespaces:
           - authelia
+          - clockblock
           - gitea
           - home-assistant
           - homepage
@@ -54,6 +55,7 @@ spec:
       kubernetesCRD:
         namespaces:
           - authelia
+          - clockblock
           - gitea
           - home-assistant
           - homepage

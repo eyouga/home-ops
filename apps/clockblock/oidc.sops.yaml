@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: clockblock-oidc
+    namespace: clockblock
+data:
+    client-secret: ENC[AES256_GCM,data:RMmFp3M7bEyaOoX0EzTe+reSd1xekx8zWz/tJjOn8cFDzx4WI55jhRgjRdiP7+4VcJ7SEyECvW61oVzgJ4C0wZYNm0Eaw+Okwel+2WNf0RGqdfBqbrbf3A==,iv:MzvSoShrfqsdaXkL5GmG/Khmn5PjoiULT6hUKoF85+U=,tag:uOwCTuaNGdiquNiG+Avcug==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRT3Q5T2pEcWkvaHFFZHFC
+            K0dQMnF1clZFajFNQWlaQ0xQZC9UUHdqV3kwCjUrTDJzTEd4aTBUd0xuRGdMTWNk
+            ejMydUlHVUdZM2lEbVJOeXJJeU1tWVUKLS0tIEROUVh2VGQ2SWJQOFdjdktmSExZ
+            SnhyQW5jMDJxSGIxTGJCOVdPM0RQZzQKZBI69eDbmeC4LrBOqEAgtyJK9GT9gxLM
+            5z/tZnUKwMYjmXoxgNvhiQnjGFjO9bpC91HySDgVn5KIM+9AqcwRww==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1wg79n0lgmaaxc767tntfuly7fhhqtujr7pzuafgs9p7k3sh4tecqvccr7u
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-26T13:33:22Z"
+    mac: ENC[AES256_GCM,data:YsiVT1S+BoMEvYJVesi0OqY2HBKA7rZGIN1Q1S8NxW+1d8qr7eDcy8rpDJtEqHXBMQ9yUtPNS9ykmvqWXuvIzhD86zRws56B9RJ7iCc0wIc0C+2qbHIr8cH1ULqEk49hviYjotbjoGHjD8HkYWmqTKdXHyNkiZUROfbBtofjgJc=,iv:/tFO9KDYE5YRczUZFkift1YI7NGtyW1GbGbLUjfEPR8=,tag:CuDdH3uw61XqWkhA3YvHYw==,type:str]
+    mac_only_encrypted: true
+    version: 3.13.3

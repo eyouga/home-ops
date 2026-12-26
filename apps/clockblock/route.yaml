@@ -1,0 +1,35 @@
+# clockblock.eyouga.fr. LAN only: blocky points here, and it isn't on the public
+# listener. No forward-auth: the Mac and Android apps sync through this route and
+# aren't browsers; each holds a token of its own, revocable alone. The page signs
+# in through Authelia by clockblock's own OIDC (release.yaml).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: clockblock
+  namespace: clockblock
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+      sectionName: websecure
+  hostnames: [clockblock.eyouga.fr]
+  rules:
+    - backendRefs:
+        - name: clockblock
+          port: 8080
+---
+# Traefik watches this namespace for the route, which means reading its Secrets:
+# infrastructure/controllers/traefik/rbac.yaml.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: traefik-read-secrets
+  namespace: clockblock
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: traefik-read-secrets
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: traefik
