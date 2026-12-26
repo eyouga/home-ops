@@ -1,6 +1,6 @@
 # Default deny, then the real paths: Traefik to the server and the dashboard,
 # STUN from anywhere, the server to Traefik for the two OIDC issuers, and the
-# routing peer to Traefik, blocky and the Freebox's admin page only. No
+# routing peer to Traefik, blocky, the LAN and the Freebox's admin page. No
 # internet: nothing in it calls home (config/config.yaml).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -73,9 +73,10 @@ spec:
         - { port: 8080, protocol: TCP }
   egress: []
 ---
-# What a peer away from home can reach, whatever NetBird's rules allow: the
-# apps through Traefik, blocky for their names, and the Freebox's admin page.
-# Nothing else on the LAN.
+# The most any peer away from home can reach: the apps through Traefik, blocky
+# for their names, the LAN and the Freebox's admin page. This can't tell one
+# peer from another: who gets the LAN is up to NetBird's access rules, kept in
+# its database (docs/manual-state.md).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -114,6 +115,13 @@ spec:
       ports:
         - { port: 5353, protocol: UDP }
         - { port: 5353, protocol: TCP }
+    # The LAN, for the admin: SSH to def-jam and the desktops, any device's
+    # page, and the Kubernetes API, which asks for its own credentials. Pods
+    # stay shut, even behind a LAN address: that becomes a pod address before
+    # this rule is checked.
+    - to:
+        - ipBlock:
+            cidr: 192.168.1.0/24
     # mafreebox.freebox.fr: Free's address for every Freebox, which each
     # Freebox answers on its own LAN. NetBird routes it as a resource of its
     # own. The only pod allowed there.

@@ -51,5 +51,15 @@ Grafana, Jellyfin and Home Assistant take their sign-in from files in git.
   account has no button: `kubectl -n clockblock exec deploy/clockblock --
   /bin/clockblock-server`, then `user list` and `user disable <user>`. `check`, the
   same way, tests its settings, its database and Authelia.
+- **NetBird:** its access rules, in its dashboard. They alone keep the LAN to the
+  admin (`apps/netbird/networkpolicy.yaml` lets the routing peer reach all of it),
+  so set them before anyone else joins:
+  - The network's resources: `192.168.1.201/32` and `192.168.1.202/32` in the group
+    **Home apps**; `192.168.1.80/32` and `212.27.38.253/32` (the Freebox) in **Home
+    admins**; `192.168.1.0/24` in no group. The single addresses are for a network
+    that is also `192.168.1.x`, where the whole subnet can't work.
+  - Policies: **Users** → **Home apps**; **Admins** → **Home admins**; **Me** (the
+    admin's own group) → `192.168.1.0/24`, → **Users** and ↔ **Me**. Delete the
+    wizard's own, **Default** (All ↔ All) included.
 - **Home Assistant:** its integrations. Transmission's is
   `transmission.transmission.svc`, port 9091, no login.

@@ -144,8 +144,8 @@ spec:
       # the Service addresses reach Traefik and blocky. On def-jam's host the
       # kernel turns those addresses into pod addresses before NetBird's
       # firewall looks, which then drops them (2026-12-24). Its NetworkPolicy
-      # lets it reach only Traefik, blocky and the Freebox's admin page. The
-      # setup key works once: the peer's identity then lives in its state, on
+      # lets it reach only Traefik, blocky, the LAN and the Freebox's admin page.
+      # The setup key works once: the peer's identity then lives in its state, on
       # the `router` volume.
       router:
         strategy: Recreate
