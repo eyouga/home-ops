@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: 96.9.4 # operator v0.96.0
+      version: 96.10.0 # operator v0.96.0
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
