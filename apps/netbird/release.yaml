@@ -41,7 +41,7 @@ spec:
           app:
             image:
               repository: docker.io/netbirdio/netbird-server
-              tag: 0.85.2@sha256:b23f76820c34ca604f2c940096dacae626b0a5237d02ede671eac1789a6ab736
+              tag: 0.86.1@sha256:f120af4a588bd4e7eb7531af9a92c510b8e98f18eda168bbf3d01e2818186479
             args: [--config, /etc/netbird/config.yaml]
             env:
               # Its first start would download a GeoLite database, and exit when it
