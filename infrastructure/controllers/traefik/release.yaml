@@ -49,6 +49,7 @@ spec:
           - radarr
           - seerr
           - sonarr
+          - speedtest
           - transmission
           - trilium
           - traefik
@@ -68,6 +69,7 @@ spec:
           - radarr
           - seerr
           - sonarr
+          - speedtest
           - transmission
           - trilium
           - traefik

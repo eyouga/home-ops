@@ -43,6 +43,7 @@ spec:
           - radarr.eyouga.fr
           - seerr.eyouga.fr
           - sonarr.eyouga.fr
+          - speedtest.eyouga.fr
           - transmission.eyouga.fr
     resources:
       requests: { cpu: 10m, memory: 32Mi }
@@ -121,6 +122,7 @@ spec:
         - { name: lidarr, url: "https://lidarr.eyouga.fr/ping", module: http_ok }
         - { name: prowlarr, url: "https://prowlarr.eyouga.fr/ping", module: http_ok }
         - { name: transmission, url: "https://transmission.eyouga.fr/transmission/web/images/favicon.ico", module: http_ok }
+        - { name: speedtest, url: "https://speedtest.eyouga.fr/favicon.ico", module: http_ok }
         - { name: nextcloud, url: "https://nextcloud.eyouga.fr/status.php", module: nextcloud }
         # Its own OIDC provider: the server, through the same route peers use.
         - { name: netbird, url: "https://netbird.eyouga.fr/oauth2/.well-known/openid-configuration", module: http_ok }
@@ -140,6 +142,7 @@ spec:
         - { name: lidarr-gate, url: "https://lidarr.eyouga.fr/", module: login_gate }
         - { name: prowlarr-gate, url: "https://prowlarr.eyouga.fr/", module: login_gate }
         - { name: transmission-gate, url: "https://transmission.eyouga.fr/", module: login_gate }
+        - { name: speedtest-gate, url: "https://speedtest.eyouga.fr/", module: login_gate }
         - { name: seerr-gate, url: "https://seerr.eyouga.fr/", module: login_gate }
         - { name: prometheus-gate, url: "https://prometheus.eyouga.fr/", module: login_gate }
         - { name: alertmanager-gate, url: "https://alertmanager.eyouga.fr/", module: login_gate }

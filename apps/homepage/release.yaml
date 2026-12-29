@@ -31,6 +31,7 @@ spec:
                 - jellyfin.eyouga.fr
                 - seerr.eyouga.fr
                 - sonarr.eyouga.fr
+                - speedtest.eyouga.fr
                 - radarr.eyouga.fr
                 - lidarr.eyouga.fr
                 - prowlarr.eyouga.fr
