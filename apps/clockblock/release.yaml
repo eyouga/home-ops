@@ -39,7 +39,7 @@ spec:
           app:
             image:
               repository: ghcr.io/eyouga/clockblock-server
-              tag: 0.0.5@sha256:17ecf59634638d9cdf4a04ad83d8d4768c37eb7344e1ae1103d5cb9989598b51
+              tag: 0.0.6@sha256:e817646f1b27f07fcd50d0a67b81c2145c2552462472425d4d3ace2923d48bf8
             env:
               CLOCKBLOCK_DATABASE_URL: postgresql://clockblock:$(DB_PASSWORD)@clockblock-rw.databases.svc/clockblock
               CLOCKBLOCK_PUBLIC_URL: https://clockblock.eyouga.fr
