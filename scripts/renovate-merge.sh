@@ -8,10 +8,13 @@
 # a cluster that isn't healthy. Then: a snapshot if the app keeps data, the
 # comment, the merge, Flux, and a wait until the pull request's own version
 # runs and everything is healthy again. It never rolls back: exit 1 says what's wrong.
-# <app> is the HelmRelease, as <namespace>/<name> when the two differ.
+# <app> is the HelmRelease, as <namespace>/<name> when the two differ. For
+# app-template it's `app-template`: every release that uses the chart is watched.
 set -euo pipefail
 pr=$1 comment=${3:-}
 ns=${2%/*} app=${2#*/}
+where=(-n "$ns")
+[[ $app != app-template ]] || where=(-A)
 repo=eyouga/home-ops
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 die() {
@@ -57,10 +60,15 @@ added=$(gh api "repos/$repo/pulls/$pr/files" --jq '.[].patch' | sed -nE 's/^\+ *
 digests=$(sed -nE 's/.*@(sha256:[0-9a-f]{64}).*/\1/p' <<<"$added" | sort -u)
 chart=$([[ -n $digests ]] || sed -E 's/ .*//' <<<"$added")
 [[ -n $digests || $chart =~ ^v?[0-9.]+$ ]] || die "#$pr: neither image digests nor one chart version: merge it by hand"
-k get hr -n "$ns" "$app" >/dev/null || die "no HelmRelease $ns/$app"
+# The chart versions the releases run now, one a line.
+versions() {
+  k get hr "${where[@]}" -o json | jq -r --arg app "$app" '.items[]
+    | select(.metadata.name == $app or .spec.chartRef.name == $app) | .status.history[0].chartVersion'
+}
+[[ -n $(versions) ]] || die "no HelmRelease $ns/$app"
 
 # ---- Snapshot, comment, merge.
-if [[ -n $(k get pvc -n "$ns" -o name) || -n $(k get clusters.postgresql.cnpg.io -n databases "$app" --ignore-not-found -o name) ]]; then
+if [[ -n $(k get pvc "${where[@]}" -o name) || -n $(k get clusters.postgresql.cnpg.io -n databases "$app" --ignore-not-found -o name) ]]; then
   snap=pre-$app-pr$pr
   # shellcheck disable=SC2029 # expanded here on purpose
   ssh 192.168.1.80 "zfs snapshot fast/k8s@$snap fast/k8s-db@$snap" || die "no snapshot"
@@ -79,10 +87,10 @@ applied() {
     all(.items[] | select(.spec.sourceRef.name == "flux-system"); .status.lastAppliedRevision | endswith($c))' >/dev/null
 }
 running() {
-  local spec d
+  local spec d v
   if [[ -n $chart ]]; then
-    k get hr -n "$ns" "$app" -o json | jq -e --arg v "$chart" '
-      .status.history[0].chartVersion | . == $v or startswith($v + "+")' >/dev/null
+    v=$(versions) && [[ -n $v ]] || return 1
+    while read -r d; do [[ $d == "$chart" || $d == "$chart+"* ]] || return 1; done <<<"$v"
     return
   fi
   spec=$(k get deploy,sts,ds,cronjob -n "$ns" -o json | jq -c '[.items[].spec]')
@@ -90,14 +98,14 @@ running() {
 }
 # A CronJob's app has no Deployment: nothing to wait for.
 rolled() {
-  k get deploy -n "$ns" -o json | jq -e 'all(.items[]; .status.observedGeneration == .metadata.generation
-    and .status.updatedReplicas == .spec.replicas and .status.readyReplicas == .spec.replicas
-    and .status.replicas == .spec.replicas)' >/dev/null
+  k get deploy "${where[@]}" -o json | jq -e 'all(.items[]; .status.observedGeneration == .metadata.generation
+    and (.status.updatedReplicas // 0) == .spec.replicas and (.status.readyReplicas // 0) == .spec.replicas
+    and (.status.replicas // 0) == .spec.replicas)' >/dev/null
 }
 # Three restarts and down, or an image that can't be pulled, won't mend by waiting.
 # Not by the reason alone: between two tries a crash loop often says "Error".
 crashing() {
-  k get pods -n "$ns" -o json | jq -r '.items[] | .metadata.name as $p | .status
+  k get pods "${where[@]}" -o json | jq -r '.items[] | .metadata.name as $p | .status
     | (.initContainerStatuses, .containerStatuses)[]?
     | (.state.waiting // .state.terminated // {}).reason as $r
     | select((.restartCount >= 3 and .state.running == null and .state.terminated.exitCode != 0) or $r == "ImagePullBackOff"
