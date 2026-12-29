@@ -43,6 +43,7 @@ in README.md and docs/.
   and 19:00 like Renovate's own merges, then verify on def-jam. A rung (a draft, or
   a note that says don't merge) takes an app down: it waits for the owner's go.
   Don't close one: Renovate then ignores that update for good.
+  The `renovate-round` skill says how, and which others wait for a go.
 - **Comments on pull requests are Claude's to write:** what was checked, or why one
   waits. They're public, like commits.
 - **Direct pushes to the default branch are normal,** through the pre-push hook, never

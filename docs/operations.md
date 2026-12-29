@@ -53,6 +53,21 @@ daily on GitHub Pages by `.github/workflows/servarr-stable.yaml`. A failed run
 leaves yesterday's lists and shows red in the repository's Actions tab; a list
 left unpublished past a missed run reaches the phone (`ServarrStableListStale`).
 
+**Renovate rounds.** Claude works through the pull requests Renovate leaves for a
+person: `.claude/skills/renovate-round/SKILL.md` says which it merges, which wait
+for the owner, and what it reads and checks. Each merge goes through
+`scripts/renovate-merge.sh <pr> <app> [<comment file>]`, which works by hand too:
+`--check` instead of the app only says whether it may be merged. It refuses a
+draft, a rung, a red check and a cluster that isn't healthy, takes the snapshot,
+and watches until the new version runs and everything is healthy. It never rolls
+back. A hook (`.claude/hooks/no-direct-merge.sh`) refuses Claude any other way of
+merging here.
+
+**Rehearsed 2026-12-29:** the refusals (drafts, a red check, someone else's pull
+request), the hook, crash and image-pull detection on throwaway pods, and one real
+failure: gluetun 3.41.4 didn't start and was reverted. Not rehearsed: a chart's
+update, and a failure in an app whose data had migrated.
+
 ## Rollback
 
 `scripts/rollback.sh <app> --revert <sha>`, without `--yes`, prints its plan and
