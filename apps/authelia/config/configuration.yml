@@ -72,10 +72,10 @@ notifier:
 access_control:
   default_policy: deny
   rules:
-    - domain: [eyouga.fr, seerr.eyouga.fr]
+    - domain: [eyouga.fr, seerr.eyouga.fr, speedtest.eyouga.fr]
       subject: group:admins
       policy: two_factor
-    - domain: [eyouga.fr, seerr.eyouga.fr]
+    - domain: [eyouga.fr, seerr.eyouga.fr, speedtest.eyouga.fr]
       subject: group:family
       policy: one_factor
     - domain:

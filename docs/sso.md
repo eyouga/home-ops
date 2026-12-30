@@ -25,7 +25,7 @@ keys), each revocable on its own.
 | Trilium | OIDC (its own); its desktop and Android apps pair once with its password, then sync |
 | clockblock | OIDC (its own); its Mac and Android apps each hold a token, got once with a code from its page |
 | Seerr | forward-auth, then Jellyfin's Quick Connect |
-| the *arrs, Transmission, homepage, Prometheus, Alertmanager | forward-auth |
+| the *arrs, Transmission, homepage, speedtest, Prometheus, Alertmanager | forward-auth |
 
 Each forward-auth route keeps one harmless open path (`/ping`, a favicon,
 `/-/healthy`), so homepage's status dots and the blackbox probes still test the

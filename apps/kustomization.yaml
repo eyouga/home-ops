@@ -20,5 +20,6 @@ resources:
   - home-assistant
   - homepage
   - seerr
+  - speedtest
   - recyclarr
   - pg-dump
