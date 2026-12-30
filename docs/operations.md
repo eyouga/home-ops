@@ -159,6 +159,34 @@ real key:
 
 Not rehearsed: the key expiring.
 
+## NetBird's direct connections
+
+A peer away from home reaches the routing peer directly when it can, and through
+NetBird's relay when it can't (a network that blocks UDP). The relay always works,
+but it's one TCP connection: a full download makes everything else wait. `netbird
+status -d` on the device says which: `Connection type: P2P` or `Relayed`.
+
+It takes two things outside this repository:
+
+- **The Freebox forwards UDP 51820** to `192.168.1.205`, port 51820. The outside port
+  can't be another one: peers are told 51820.
+- **The house's public address,** in `apps/netbird/router.sops.yaml` as `external-ip`.
+  If it changes, so does the `netbird` DNS record; then set it again and restart the
+  router (`kubectl -n netbird rollout restart deploy/netbird-router`):
+
+  ```sh
+  sops set apps/netbird/router.sops.yaml '["data"]["external-ip"]' \
+    "\"$(dig +short @1.1.1.1 netbird.eyouga.fr A | tail -1 | tr -d '\n' | base64)\""
+  ```
+
+Without the forward, or with a wrong address, peers use the relay. To go back to
+that, delete the forward. Without the key, the routing peer doesn't start.
+
+**Rehearsed 2026-12-30** in a throwaway namespace, for the cluster's part only: the
+port answers nothing without its NetworkPolicy rule and answers with it, also after
+the routing peer has tried to reach the other side first. Not rehearsed: a real peer
+through the Freebox.
+
 ## Monitoring
 
 - **Where alerts go:** Alertmanager pushes to ntfy (a private topic, a phone). Its

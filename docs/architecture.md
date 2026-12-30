@@ -38,9 +38,11 @@ Versions are in each `release.yaml`; git is the truth.
 - **From away:** NetBird (`apps/netbird`), for every app: only NetBird and
   Authelia are public ([sso.md](sso.md), "Public apps"). Its peers come in on the `public`
   listener, and STUN on UDP 3478 at its own address, `192.168.1.204`, since
-  Traefik carries no UDP. The peer that routes is a NetBird client in the
-  cluster, in userspace, which can reach only Traefik, blocky, the LAN and the
-  Freebox's admin page (`mafreebox.freebox.fr`). Everyone gets the apps, only
+  Traefik carries no UDP. They reach the routing peer directly, on UDP 51820 at
+  `192.168.1.205`, or through NetBird's relay where that fails
+  ([operations.md](operations.md), "NetBird's direct connections"). That
+  peer is a NetBird client in the cluster, in userspace, which can reach only
+  Traefik, blocky, the LAN and the Freebox's admin page (`mafreebox.freebox.fr`). Everyone gets the apps, only
   the admin the rest: NetBird's access rules decide that
   ([manual-state.md](manual-state.md)).
 - **Pods reaching LAN names:** from a pod, `*.eyouga.fr` goes to public DNS, so

@@ -132,4 +132,5 @@ else is LAN only.
 Two apps are public: NetBird, for its peers (gRPC, `/relay`, `/oauth2`), and
 Authelia, where NetBird's sign-in leads. Every other app, Nextcloud and Jellyfin
 included, is reached from away through NetBird (decided 2026-12-24): the internet
-sees two sign-in pages and NetBird's own traffic, nothing else.
+sees two sign-in pages and NetBird's own traffic (its UDP ports included), nothing
+else.
