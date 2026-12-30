@@ -171,21 +171,35 @@ It takes two things outside this repository:
 - **The Freebox forwards UDP 51820** to `192.168.1.205`, port 51820. The outside port
   can't be another one: peers are told 51820.
 - **The house's public address,** in `apps/netbird/router.sops.yaml` as `external-ip`.
-  If it changes, so does the `netbird` DNS record; then set it again and restart the
-  router (`kubectl -n netbird rollout restart deploy/netbird-router`):
+  If it changes, so does the `netbird` DNS record; then set it again and push:
 
   ```sh
   sops set apps/netbird/router.sops.yaml '["data"]["external-ip"]' \
     "\"$(dig +short @1.1.1.1 netbird.eyouga.fr A | tail -1 | tr -d '\n' | base64)\""
   ```
 
+  Once Flux has applied it, restart the router, then have it reconnect:
+
+  ```sh
+  kubectl -n netbird rollout restart deploy/netbird-router
+  kubectl -n netbird rollout status deploy/netbird-router
+  kubectl -n netbird exec deploy/netbird-router -- sh -c \
+    'setsid sh -c "sleep 2; netbird down; sleep 1; netbird up" >/tmp/reapply.log 2>&1 </dev/null &'
+  ```
+
+  The restart alone isn't enough: the client connects with the settings saved on its
+  volume, and `netbird up` then stops at `Already connected` without reading the new
+  one. After the reconnect it's saved. It runs detached because the command may be
+  coming through the router it cuts. The log then says `parsed external IP mapping`.
+
 Without the forward, or with a wrong address, peers use the relay. To go back to
 that, delete the forward. Without the key, the routing peer doesn't start.
 
-**Rehearsed 2026-12-30** in a throwaway namespace, for the cluster's part only: the
-port answers nothing without its NetworkPolicy rule and answers with it, also after
-the routing peer has tried to reach the other side first. Not rehearsed: a real peer
-through the Freebox.
+**Rehearsed 2026-12-30.** In a throwaway namespace: the port answers nothing without
+its NetworkPolicy rule and answers with it. Then for real, from a Mac away from home:
+relayed until the reconnect above, `P2P` after it, and again after the pod was
+replaced. With four downloads running, a ping through the tunnel went from 984 ms to
+55 ms. Not rehearsed: a change of address.
 
 ## Monitoring
 
