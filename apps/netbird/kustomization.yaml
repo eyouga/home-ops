@@ -9,7 +9,8 @@ resources:
   # The client secret Authelia knows as `netbird`. No pod reads it: NetBird
   # keeps its own copy in its database, typed in once (docs/sso.md, "NetBird").
   - oidc.sops.yaml
-  # The routing peer's one-off setup key (release.yaml, controller router).
+  # The routing peer's one-off setup key, and the house's public address
+  # (release.yaml, controller router).
   - router.sops.yaml
   - release.yaml
   - route.yaml

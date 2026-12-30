@@ -1,7 +1,8 @@
 # Default deny, then the real paths: Traefik to the server and the dashboard,
-# STUN from anywhere, the server to Traefik for the two OIDC issuers, and the
-# routing peer to Traefik, blocky, the LAN and the Freebox's admin page. No
-# internet: nothing in it calls home (config/config.yaml).
+# STUN from anywhere, peers from anywhere to the routing peer, the server to
+# Traefik for the two OIDC issuers, and the routing peer to Traefik, blocky, the
+# LAN and the Freebox's admin page. No internet: nothing in it calls home
+# (config/config.yaml).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -87,7 +88,12 @@ spec:
     matchLabels:
       app.kubernetes.io/controller: router
   policyTypes: [Ingress, Egress]
-  ingress: []
+  ingress:
+    # Peers coming straight in (the direct Service). Only they start: with a rule
+    # out to the internet as well, its own first packet could leave from another
+    # port and take the connection the peer is opening.
+    - ports:
+        - { port: 51820, protocol: UDP }
   egress:
     # kube-dns.
     - to:

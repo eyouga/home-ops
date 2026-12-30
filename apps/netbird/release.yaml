@@ -167,6 +167,15 @@ spec:
               # services; there are none.
               NB_ENABLE_NETSTACK_LOCAL_FORWARDING: "false"
               NB_LOG_FILE: console
+              # The address it tells peers to reach it at directly, on 51820 (the
+              # `direct` Service). It can't find that out by itself: the cluster
+              # gives its packets a new port for each destination. Without this
+              # key in the Secret, the pod doesn't start.
+              NB_EXTERNAL_IP_MAP:
+                valueFrom:
+                  secretKeyRef:
+                    name: netbird-router
+                    key: external-ip
             # The client's own checks: the daemon answers; it isn't waiting for a
             # login; management, signal and the relay are connected.
             probes:
@@ -227,6 +236,20 @@ spec:
         ports:
           stun:
             port: 3478
+            protocol: UDP
+      # Peers straight to the routing peer: WireGuard, and the checks that find
+      # the path. The relay is one TCP connection, where a full download makes
+      # everything else wait. The Freebox forwards UDP 51820 here
+      # (docs/operations.md); the port has to be the same all the way.
+      direct:
+        controller: router
+        type: LoadBalancer
+        annotations:
+          metallb.io/loadBalancerIPs: 192.168.1.205
+        externalTrafficPolicy: Local
+        ports:
+          wireguard:
+            port: 51820
             protocol: UDP
       dashboard:
         controller: dashboard
