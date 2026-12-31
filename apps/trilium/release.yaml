@@ -42,7 +42,7 @@ spec:
           app:
             image:
               repository: docker.io/triliumnext/trilium
-              tag: v0.108.1@sha256:a023f1a6ffec527b0c4bff509f2f9a910aabeed7ec9be7858067646b99487bce
+              tag: v0.109.1@sha256:83b16f3812faafed2989b801c7716e2c3746f6eaff51dc37cf0f6bfad5aa1ddc
             env:
               TZ: Europe/Paris
               # Traefik, the only client the NetworkPolicy lets in: the failed
